@@ -9,11 +9,11 @@ import type { RouteKey } from '@/i18n/routes';
  * ⚠️ À modifier EN MÊME TEMPS que le texte de la page.
  */
 export const UPDATED: Record<RouteKey, string> = {
-    home: '2026-08-20',
-    rules: '2026-08-20',
+    home: '2026-12-29',
+    rules: '2026-12-29',
     about: '2026-08-20',
     archives: '2026-08-20',
-    changelog: '2026-08-21',
+    changelog: '2026-12-29',
     legal: '2026-08-21',
     privacy: '2026-08-21',
 };

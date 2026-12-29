@@ -34,6 +34,7 @@ export function Cartouche({
     countryName,
     north,
     landfall,
+    medallion = false,
     children,
 }: {
     /** `null` avant hydratation : le pays dépend du jour et du fuseau. */
@@ -47,6 +48,8 @@ export function Cartouche({
     north: string;
     /** Vrai seulement à la transition « en cours → terminée » de la session. */
     landfall: boolean;
+    /** Le médaillon de la rose est posé dans le coin (mobile seulement). */
+    medallion?: boolean;
     children?: ReactNode;
 }) {
     const over = state === 'won' || state === 'lost';
@@ -88,7 +91,9 @@ export function Cartouche({
                     // la carte se décale vers la gauche (le cartouche est plus
                     // large que haut, la place existe) au lieu de passer
                     // dessous. Rien ne recouvre la silhouette.
-                    className="absolute top-[14px] right-[98px] bottom-[14px] left-[14px] h-[calc(100%-28px)] w-[calc(100%-112px)] lg:right-[14px] lg:w-[calc(100%-28px)]"
+                    className={`absolute top-[14px] bottom-[14px] left-[14px] h-[calc(100%-28px)] ${
+                        medallion ? 'w-[calc(100%-112px)] lg:w-[calc(100%-28px)]' : 'w-[calc(100%-28px)]'
+                    }`}
                     style={
                         {
                             // En fin de partie, la silhouette se réduit et remonte
@@ -144,7 +149,7 @@ export function Cartouche({
             {over && countryName && (
                 <p
                     aria-hidden="true"
-                    className="country-label absolute bottom-6 left-8 right-[112px] lg:right-8 z-[2] text-center font-serif text-[clamp(1rem,0.85rem+0.8vw,1.375rem)] leading-tight font-semibold tracking-[0.12em] text-ink uppercase italic text-balance"
+                    className={`country-label absolute bottom-6 left-8 ${medallion ? 'right-[112px] lg:right-8' : 'right-8'} z-[2] text-center font-serif text-[clamp(1rem,0.85rem+0.8vw,1.375rem)] leading-tight font-semibold tracking-[0.12em] text-ink uppercase italic text-balance`}
                 >
                     {countryName}
                 </p>

@@ -18,6 +18,21 @@ function clock(ms: number): string {
     return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
 }
 
+/** En chasse fixe, le deux-points occupe une case entière et l'heure se
+ *  lisait « 07: 30: 00 ». On le resserre. */
+export function ClockDigits({ time }: { time: string }) {
+    return (
+        <>
+            {time.split(':').map((part, i) => (
+                <span key={i}>
+                    {i > 0 && <span className="-mx-[0.18em]">:</span>}
+                    {part}
+                </span>
+            ))}
+        </>
+    );
+}
+
 /** Le temps restant avant la partie suivante — la seule raison de revenir
  *  demain, donc la dernière chose que lit un joueur qui vient de finir.
  *
@@ -36,14 +51,7 @@ export function Countdown({ template, large = false }: { template: string; large
         <p className={`flex flex-wrap items-baseline gap-x-2 text-small text-ink-muted`}>
             {before.trim() && <span>{before.trim()}</span>}
             <span className={`readout text-ink ${large ? 'text-readout-lg font-bold' : 'text-readout'}`}>
-                {/* En chasse fixe, le deux-points occupe une case entière et
-                    l'heure se lisait « 07: 30: 00 ». On le resserre. */}
-                {time.split(':').map((part, i) => (
-                    <span key={i}>
-                        {i > 0 && <span className="-mx-[0.18em]">:</span>}
-                        {part}
-                    </span>
-                ))}
+                <ClockDigits time={time} />
             </span>
             {after.trim() && <span>{after.trim()}</span>}
         </p>

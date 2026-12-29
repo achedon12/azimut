@@ -218,6 +218,7 @@ export function GameView({ locale }: { locale: Locale }) {
                             countryName={target?.names[locale]}
                             north={d.compassShort.n}
                             landfall={landfall}
+                            medallion={!!target}
                         >
                             {/* Le médaillon : la rose imprimée dans le coin du
                                 cartouche, comme sur une carte. Elle s'agrandit
