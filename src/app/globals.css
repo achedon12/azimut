@@ -56,7 +56,7 @@
     --depth-4: #86c0bc;
     --depth-5: #e9ce73;
 
-    --shadow-float: 0 1px 0 rgb(19 35 58 / 0.06), 0 8px 24px -8px rgb(19 35 58 / 0.22);
+    --float-shadow: 0 1px 0 rgb(19 35 58 / 0.06), 0 8px 24px -8px rgb(19 35 58 / 0.22);
     --backdrop: rgb(11 22 34 / 0.5);
     --hatch-opacity: 1;
     --graticule-opacity: 0.6;
@@ -132,7 +132,7 @@
         --depth-3: #5fb5c6;
         --depth-4: #a6dcd1;
         --depth-5: #f0d488;
-        --shadow-float: 0 1px 0 rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+        --float-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
         --backdrop: rgb(3 7 12 / 0.66);
     }
 }
@@ -159,7 +159,7 @@
     --depth-3: #5fb5c6;
     --depth-4: #a6dcd1;
     --depth-5: #f0d488;
-    --shadow-float: 0 1px 0 rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+    --float-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
     --backdrop: rgb(3 7 12 / 0.66);
 }
 
@@ -253,7 +253,7 @@
     --radius-1: 3px;
     --radius-2: 6px;
 
-    --shadow-float: var(--shadow-float);
+    --shadow-float: var(--float-shadow);
 }
 
 @layer base {
@@ -517,7 +517,7 @@
         border-radius: var(--radius-2) var(--radius-2) 0 0;
         background: var(--surface);
         color: var(--ink);
-        box-shadow: var(--shadow-float);
+        box-shadow: var(--float-shadow);
         overscroll-behavior: contain;
     }
 
@@ -633,13 +633,11 @@
     }
 }
 
-.flash::after {
-    content: '';
-    position: absolute;
-    inset: 0;
+.flash {
     background: var(--sunken);
     z-index: -1;
-    animation: flash calc(var(--dur-quick) * 2) linear both;
+    opacity: 0;
+    animation: flash calc(var(--dur-quick) * 4) linear both;
 }
 
 /* La ligne de relèvement se trace au crayon, du point vers le centre. */
@@ -723,6 +721,22 @@
     transform-origin: 50% 50%;
     transform: rotate(-4deg);
     animation: seek 1600ms var(--ease-out) 300ms both;
+}
+
+/* La silhouette se met à l'échelle autour du centre du cartouche. En CSS et
+   non en attribut : l'échelle change avec la largeur d'écran (le médaillon de
+   la rose n'existe qu'en mobile). Le viewBox commence à 0 0, l'origine du
+   repère et celle du viewBox se confondent : pas d'ambiguïté `view-box`. */
+.silhouette-g {
+    transform-box: view-box;
+    transform-origin: 50px 50px;
+    transform: translateY(var(--sil-dy, 0px)) scale(var(--sil-scale, 0.72));
+}
+
+@media (min-width: 64rem) {
+    .silhouette-g {
+        transform: translateY(var(--sil-dy, 0px)) scale(var(--sil-scale-lg, 0.72));
+    }
 }
 
 /* La rose géante qui dépasse sous la planche, en bureau seulement. */

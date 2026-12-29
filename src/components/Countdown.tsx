@@ -36,7 +36,14 @@ export function Countdown({ template, large = false }: { template: string; large
         <p className={`flex flex-wrap items-baseline gap-x-2 text-small text-ink-muted`}>
             {before.trim() && <span>{before.trim()}</span>}
             <span className={`readout text-ink ${large ? 'text-readout-lg font-bold' : 'text-readout'}`}>
-                {time}
+                {/* En chasse fixe, le deux-points occupe une case entière et
+                    l'heure se lisait « 07: 30: 00 ». On le resserre. */}
+                {time.split(':').map((part, i) => (
+                    <span key={i}>
+                        {i > 0 && <span className="-mx-[0.18em]">:</span>}
+                        {part}
+                    </span>
+                ))}
             </span>
             {after.trim() && <span>{after.trim()}</span>}
         </p>

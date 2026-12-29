@@ -33,7 +33,7 @@ export function SiteHeader({
 
     return (
         <header
-            className="sticky top-0 z-40 border-b border-line bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] backdrop-blur-[2px]"
+            className="sticky top-0 z-40 border-b border-line bg-bg"
             style={{ paddingInline: 'env(safe-area-inset-left) env(safe-area-inset-right)' }}
         >
             <div className="mx-auto flex h-(--header-h) w-full max-w-(--page-max) items-center gap-6 px-(--gutter)">
