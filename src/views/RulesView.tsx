@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Cartouche } from '@/components/Cartouche';
-import { ClockDigits } from '@/components/Countdown';
+import { Tight } from '@/components/Tight';
 import { EditorialPage } from '@/components/EditorialPage';
 import { ReleveRow } from '@/components/ReleveRow';
 import { RoseDeReleve } from '@/components/RoseDeReleve';
@@ -106,7 +106,7 @@ export function RulesView({ locale }: { locale: Locale }) {
 
                 <Step n={4} title={daily!.title} body={daily!.body}>
                     <p aria-hidden="true" className="readout text-readout-lg font-bold">
-                        <ClockDigits time="00:00:00" />
+                        <Tight text="00:00:00" />
                     </p>
                 </Step>
             </ol>

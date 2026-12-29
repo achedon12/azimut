@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { getClock, getClockServerSnapshot, subscribeClock } from '@/lib/clock';
 import { nextPuzzleAt } from '@/lib/daily';
+import { Tight } from './Tight';
 
 // L'échéance ne change qu'une fois par jour : la recalculer à chaque seconde
 // reconstruirait un `Intl.DateTimeFormat` soixante fois par minute pour rien.
@@ -16,21 +17,6 @@ function clock(ms: number): string {
     const total = Math.max(0, Math.floor(ms / 1000));
     const pad = (n: number) => String(n).padStart(2, '0');
     return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
-}
-
-/** En chasse fixe, le deux-points occupe une case entière et l'heure se
- *  lisait « 07: 30: 00 ». On le resserre. */
-export function ClockDigits({ time }: { time: string }) {
-    return (
-        <>
-            {time.split(':').map((part, i) => (
-                <span key={i}>
-                    {i > 0 && <span className="-mx-[0.18em]">:</span>}
-                    {part}
-                </span>
-            ))}
-        </>
-    );
 }
 
 /** Le temps restant avant la partie suivante — la seule raison de revenir
@@ -51,7 +37,7 @@ export function Countdown({ template, large = false }: { template: string; large
         <p className={`flex flex-wrap items-baseline gap-x-2 text-small text-ink-muted`}>
             {before.trim() && <span>{before.trim()}</span>}
             <span className={`readout text-ink ${large ? 'text-readout-lg font-bold' : 'text-readout'}`}>
-                <ClockDigits time={time} />
+                <Tight text={time} />
             </span>
             {after.trim() && <span>{after.trim()}</span>}
         </p>

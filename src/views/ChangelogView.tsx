@@ -3,6 +3,7 @@ import type { Locale } from '@/i18n/config';
 import { path } from '@/i18n/routes';
 import { EditorialPage } from '@/components/EditorialPage';
 import { FixMark } from '@/components/marks';
+import { Tight } from '@/components/Tight';
 import { formatDay } from '@/lib/daily';
 import { UPDATED } from '@/lib/updated';
 
@@ -33,7 +34,7 @@ export function ChangelogView({ locale }: { locale: Locale }) {
                         <header className="flex flex-col gap-2">
                             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <span className="readout rounded-full border border-line-strong px-2.5 py-1 text-readout-sm">
-                                    {entry.version}
+                                    <Tight text={entry.version} />
                                 </span>
                                 <time dateTime={entry.date} className="font-serif text-small text-ink-muted italic">
                                     {formatDay(entry.date, locale)}

@@ -109,12 +109,12 @@ export function RoseDeReleve({
                             </text>
                         );
                     })}
-                    {/* Les distances, le long de l'axe sud, juste à droite :
+                    {/* Les distances, sous chaque cercle, le long de l'axe sud :
                         aucune graduation chiffrée n'y passe. */}
                     {RINGS_KM.map((km) => {
                         const r = radius(km);
                         return (
-                            <text key={km} x="3" y={(r - 2).toFixed(1)} fontSize="7.5" textAnchor="start">
+                            <text key={km} x="3" y={(r + 8).toFixed(1)} fontSize="7.5" textAnchor="start">
                                 {new Intl.NumberFormat(locale).format(km)}
                             </text>
                         );

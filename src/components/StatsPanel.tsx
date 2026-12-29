@@ -2,11 +2,14 @@ import type { Dictionary } from '@/i18n';
 import { MAX_GUESSES } from '@/lib/daily';
 import type { Stats } from '@/lib/stats';
 import { FixMark } from './marks';
+import { Tight } from './Tight';
 
 function Figure({ value, label }: { value: string; label: string }) {
     return (
         <div className="flex min-w-0 flex-col items-start gap-1.5">
-            <span className="readout text-readout-lg font-bold">{value}</span>
+            <span className="readout text-readout-lg font-bold">
+                <Tight text={value} />
+            </span>
             {/* `hyphens` : « Trefferquote » ou « Serie » tiennent dans une
                 colonne de 80 px si le navigateur peut couper — il le fait
                 correctement parce que la page porte le bon `lang`. */}

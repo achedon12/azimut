@@ -2,6 +2,7 @@ import type { Dictionary } from '@/i18n';
 import { format } from '@/i18n/format';
 import { depthStep } from '@/lib/depth';
 import type { Compass } from '@/lib/geo';
+import { Tight } from './Tight';
 
 export type Releve = {
     name: string;
@@ -117,7 +118,8 @@ export function ReleveRow({
     fresh?: boolean;
     /** Incrémenté quand un doublon désigne cette ligne : elle clignote. */
     flash?: number;
-    /** La ligne d'exemple, estompée, de la première visite. */
+    /** La ligne d'exemple de la première visite, cerclée de pointillés (pas
+     *  estompée : le texte doit garder son contraste). */
     example?: boolean;
     locale: string;
     dictionary: Dictionary;
@@ -150,7 +152,7 @@ export function ReleveRow({
     return (
         <li
             aria-hidden={example || undefined}
-            className={`relative isolate flex min-h-14 items-center gap-2 pb-1 xs:gap-3 ${fresh ? 'fresh' : ''} ${filled.correct ? 'bg-win-soft' : ''} ${example ? 'opacity-55' : ''}`}
+            className={`relative isolate flex min-h-14 items-center gap-2 pb-1 xs:gap-3 ${fresh ? 'fresh' : ''} ${filled.correct ? 'bg-win-soft' : ''} ${example ? 'rounded-[3px] px-2 outline-1 outline-offset-2 outline-line-strong outline-dashed' : ''}`}
         >
             {flash > 0 && <span key={flash} aria-hidden="true" className="flash pointer-events-none absolute inset-0" />}
 
@@ -166,7 +168,9 @@ export function ReleveRow({
             </span>
 
             <span aria-hidden="true" className="flex shrink-0 items-baseline justify-end gap-1 text-right">
-                <span className="readout text-readout">{km}</span>
+                <span className="readout text-readout">
+                    <Tight text={km} />
+                </span>
                 <span className="text-micro text-ink-muted">km</span>
             </span>
 
@@ -189,8 +193,7 @@ export function ReleveRow({
             {/* La proximité, en encre : jamais colorée, la couleur est dans la
                 jauge. */}
             <span aria-hidden="true" className="readout w-[5ch] shrink-0 text-right text-readout font-bold">
-                {filled.closeness}
-                {'\u00a0'}%
+                <Tight text={`${filled.closeness}\u00a0%`} />
             </span>
 
             <span className="sr-only">{summary}</span>
