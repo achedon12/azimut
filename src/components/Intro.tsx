@@ -18,7 +18,7 @@ export function Intro({ locale, dictionary }: { locale: Locale; dictionary: Dict
     const d = dictionary.intro;
 
     return (
-        <section className="mx-auto mt-12 w-full max-w-(--page-max) px-(--gutter) [content-visibility:auto] [contain-intrinsic-size:auto_28rem]">
+        <section className="mx-auto mt-12 w-full max-w-(--page-max) px-(--gutter)">
             <div className="max-w-[66ch] border-t border-line pt-10">
                 <h2 className="text-h2">{d.heading}</h2>
                 <div className="mt-4 flex flex-col gap-4 leading-relaxed text-ink-muted">

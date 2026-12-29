@@ -34,7 +34,7 @@ export function SiteFooter({
 
     return (
         <footer
-            className="mt-16 border-t border-line [content-visibility:auto] [contain-intrinsic-size:auto_30rem]"
+            className="mt-16 border-t border-line"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
             <div className="mx-auto grid w-full max-w-(--page-max) gap-8 px-(--gutter) py-10 lg:grid-cols-[1fr_1.2fr_1.4fr] lg:gap-12">
