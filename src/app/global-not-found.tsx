@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { ThemeScript } from '@/components/ThemeScript';
-import { display, mono } from '@/fonts';
+import { fontVariables } from '@/fonts';
 import { getDictionary } from '@/i18n';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_NAMES } from '@/i18n/config';
 import { path } from '@/i18n/routes';
@@ -32,7 +32,7 @@ export default function GlobalNotFound() {
     }));
 
     return (
-        <html lang={DEFAULT_LOCALE} className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
+        <html lang={DEFAULT_LOCALE} className={fontVariables} suppressHydrationWarning>
             <body className="flex min-h-dvh flex-col antialiased">
                 <ThemeScript />
                 <main className="mx-auto w-full max-w-xl flex-1 px-4 py-16 sm:px-6">

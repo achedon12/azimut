@@ -10,12 +10,13 @@
         "typecheck": "tsc --noEmit",
         "countries": "tsx scripts/build-countries.mts",
         "nginx": "tsx scripts/gen-nginx-redirects.mts",
-        "check": "npm run typecheck && npm run lint && npm run build && npm run check:countries && npm run check:schedule && npm run check:fonts",
+        "check": "npm run typecheck && npm run lint && npm run build && npm run check:countries && npm run check:schedule && npm run check:fonts && npm run check:contrast",
         "og": "tsx scripts/export-og.mts",
         "fonts": "tsx scripts/subset-fonts.mts",
         "check:countries": "tsx scripts/check-countries.mts",
         "check:schedule": "tsx scripts/check-schedule.mts",
-        "check:fonts": "tsx scripts/check-fonts.mts"
+        "check:fonts": "tsx scripts/check-fonts.mts",
+        "check:contrast": "tsx scripts/check-contrast.mts"
     },
     "dependencies": {
         "lucide-react": "^1.96.0",
@@ -24,14 +25,16 @@
         "react-dom": "19.3.1"
     },
     "devDependencies": {
-        "@fontsource-variable/archivo": "^6.0.0",
-        "@fontsource-variable/roboto-mono": "^6.0.0",
+        "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+        "@fontsource-variable/newsreader": "^6.0.2",
+        "@fontsource/b612-mono": "^6.0.0",
         "@tailwindcss/postcss": "^4",
         "@types/node": "^26",
         "@types/react": "^19",
         "@types/react-dom": "^19",
         "eslint": "^10",
         "eslint-config-next": "16.5.3",
+        "opentype.js": "^2.0.2",
         "sharp": "^0.35.3",
         "subset-font": "^2.10.0",
         "tailwindcss": "^4",

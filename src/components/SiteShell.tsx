@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { display, mono } from '@/fonts';
+import { fontVariables } from '@/fonts';
 import type { Locale } from '@/i18n/config';
 import { MatomoScript } from './MatomoScript';
 import { ServiceWorker } from './ServiceWorker';
@@ -12,7 +12,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
     return (
         <html
             lang={locale}
-            className={`${display.variable} ${mono.variable}`}
+            className={fontVariables}
             suppressHydrationWarning
         >
             <body className="flex min-h-dvh flex-col antialiased">
