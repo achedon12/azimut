@@ -25,7 +25,7 @@
     },
     "devDependencies": {
         "@fontsource-variable/archivo": "^6.0.0",
-        "@fontsource-variable/roboto-mono": "^5.3.1",
+        "@fontsource-variable/roboto-mono": "^6.0.0",
         "@tailwindcss/postcss": "^4",
         "@types/node": "^26",
         "@types/react": "^19",
