@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Azimut">
-  <rect width="64" height="64" fill="#15233b"/>
-  <circle cx="32" cy="32" r="16" fill="none" stroke="#f5f1e4" stroke-width="1.6" opacity="0.35"/>
-  <path d="M32 15l4.3 12.7L49 32l-12.7 4.3L32 49l-4.3-12.7L15 32l12.7-4.3Z" fill="#f5f1e4"/>
-  <circle cx="32" cy="32" r="2.3" fill="#15233b"/>
+  <rect width="64" height="64" fill="#13233a"/>
+  <g transform="translate(32 32) scale(0.72) translate(-32 -32)">
+    <path d="M32 32 44.3 19.7M32 32l12.3 12.3M32 32 19.7 44.3M32 32 19.7 19.7" stroke="#fafbf8" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+    <path d="M32 32l5 5-5 21-5-21ZM32 32l5-5 21 5-21 5ZM32 32l-5 5-21-5 21-5Z" fill="#fafbf8"/>
+    <path d="M32 6l5 21-5 5-5-5Z" fill="#f08dc6"/>
+    <circle cx="32" cy="32" r="3.2" fill="#13233a"/>
+  </g>
 </svg>

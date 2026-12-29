@@ -1,9 +1,9 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { format } from '@/i18n/format';
 import { getClock, getClockServerSnapshot, subscribeClock } from '@/lib/clock';
 import { nextPuzzleAt } from '@/lib/daily';
+import { Tight } from './Tight';
 
 // L'échéance ne change qu'une fois par jour : la recalculer à chaque seconde
 // reconstruirait un `Intl.DateTimeFormat` soixante fois par minute pour rien.
@@ -20,17 +20,26 @@ function clock(ms: number): string {
 }
 
 /** Le temps restant avant la partie suivante — la seule raison de revenir
- *  demain, donc la dernière chose que lit un joueur qui vient de finir. */
-export function Countdown({ template }: { template: string }) {
+ *  demain, donc la dernière chose que lit un joueur qui vient de finir.
+ *
+ *  L'heure en B612 Mono, le reste en texte : le gabarit est découpé autour de
+ *  `{time}` plutôt que recomposé en dur, chaque langue plaçant l'heure où sa
+ *  grammaire l'exige. Le chiffre change chaque seconde, sans animation. */
+export function Countdown({ template, large = false }: { template: string; large?: boolean }) {
     const now = useSyncExternalStore(subscribeClock, getClock, getClockServerSnapshot);
 
     // Zéro = rendu serveur ou hydratation en cours. Un gabarit plutôt qu'une
     // heure fausse, et il occupe déjà la place définitive.
     const time = now === 0 ? '--:--:--' : clock(nextAt(now) - now);
+    const [before = '', after = ''] = template.split('{time}');
 
     return (
-        <p className="text-[0.8rem] text-fg-muted">
-            {format(template, { time })}
+        <p className={`flex flex-wrap items-baseline gap-x-2 text-small text-ink-muted`}>
+            {before.trim() && <span>{before.trim()}</span>}
+            <span className={`readout text-ink ${large ? 'text-readout-lg font-bold' : 'text-readout'}`}>
+                <Tight text={time} />
+            </span>
+            {after.trim() && <span>{after.trim()}</span>}
         </p>
     );
 }

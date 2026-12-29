@@ -94,7 +94,7 @@ archives déjà jouées. `npm run check:schedule` refuse ce genre de changement.
 ```
 src/
   app/          routes (deux layouts racines : / et /[locale]/)
-  components/   Radar, Console, GuessInput, StatsPanel…
+  components/   Cartouche, RoseDeReleve, ReleveRow, GuessInput, PageFrame…
   data/         countries.ts — GÉNÉRÉ, ne pas modifier à la main
   i18n/         dictionnaires et table des slugs traduits
   lib/          géodésie, tirage du jour, stockage, référencement

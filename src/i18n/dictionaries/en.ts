@@ -23,6 +23,11 @@ export const en: Dictionary = {
         themeSystem: 'System',
         themeLight: 'Light',
         themeDark: 'Dark',
+        stats: 'Logbook',
+        settings: 'Settings',
+        close: 'Close',
+        offline: 'Offline',
+        offlineHint: 'The game still works.',
     },
     game: {
         puzzle: 'Game #{number}',
@@ -50,6 +55,17 @@ export const en: Dictionary = {
         backToToday: 'Back to today',
         seeArchives: 'See past puzzles',
         bullseye: 'You’re there',
+        landfall: 'Land ho!',
+        rowSummary: 'Guess {n}: {country}, {km} kilometres, heading {direction}, {closeness}% close',
+        rowSummaryCorrect: 'Guess {n}: {country}, the right answer',
+        copyManually: 'Copy the text below',
+        sharePreview: 'Preview of the shared text',
+        expandChart: 'Enlarge the bearing chart',
+        chartTitle: 'Bearing chart',
+        legendExample: 'A guess will look like this',
+        silhouette: 'Outline of the country to find',
+        hintAsk: 'Need a hint?',
+        population: '{count} people',
     },
     rules: {
         title: 'Rules',
@@ -75,6 +91,11 @@ export const en: Dictionary = {
                 body: 'Everyone gets the same country, derived from the date in Paris time. The next game arrives at midnight.',
             },
         ],
+        exampleCaption: 'Example: France guessed, Italy to find.',
+        depthLegend: 'The clearer the water, the closer you are to the shore.',
+        depthTitle: 'Closeness, as soundings',
+        depths: ['Deep water', 'Offshore', 'Shelf', 'Shoal', 'Shore', 'Land'],
+        compassCaption: 'Read the heading as on a compass: north at the top, degrees running clockwise.',
         back: 'Play',
     },
     about: {
@@ -128,7 +149,7 @@ export const en: Dictionary = {
         heading: 'One country a day, six guesses',
         paragraphs: [
             'Azimut is a daily geography game. Every day at midnight a new country is drawn from the {count} in the world, and its outline is all you get to recognise it. No sign-up, no app to install: the whole game fits in one page.',
-            'With every guess, the dial shows how far you are from the target country and which way it lies. A wild guess is never wasted — it rules out a region, and the next one closes in. That back and forth between distance and bearing is what replaces the map.',
+            'With every guess, the bearing chart shows how far you are from the target country and which way it lies. A wild guess is never wasted — it rules out a region, and the next one closes in. That back and forth between distance and bearing is what replaces the map.',
             'Everyone plays the same puzzle wherever they are: the game day follows Paris time, so you can compare your result with friends without anyone playing ahead.',
         ],
         rulesLink: 'Read the full rules',
@@ -142,6 +163,7 @@ export const en: Dictionary = {
         distribution: 'Guess distribution',
         streakBadge: 'Streak {count}',
         empty: 'Come back tomorrow to start a streak.',
+        panelTitle: 'Logbook',
     },
     data: {
         heading: 'Your data',
@@ -164,6 +186,21 @@ export const en: Dictionary = {
         metaDescription:
             'How Azimut has evolved, version by version: new features, fixes and rule changes. The changelog of the daily geography game.',
         entries: [
+            {
+                version: '0.2.0',
+                date: '2026-12-29',
+                title: 'A new look',
+                changes: [
+                    'A chart table by day and by night: new colours, new type, every screen redrawn.',
+                    'The outline is bigger, and nothing covers it while you play.',
+                    'Guesses sit at their true position on the bearing chart, seen from the country you are looking for.',
+                    'Each guess carries a five-segment sounding gauge, and the needle points to the exact heading.',
+                    'Your statistics are available at any time, from the header.',
+                    'A globe turns to the country at the end of the game, and the shared text is previewed before you copy it.',
+                    'Countries you already guessed are struck through in the suggestions.',
+                    'The rules are illustrated with real examples from the game.',
+                ],
+            },
             {
                 version: '0.1.0',
                 date: '2026-08-21',
@@ -262,9 +299,17 @@ export const en: Dictionary = {
         hintGiven: 'Continent: {continent}',
     },
     compass: { n: 'north', ne: 'north-east', e: 'east', se: 'south-east', s: 'south', sw: 'south-west', w: 'west', nw: 'north-west' },
+    compassShort: { n: 'N', ne: 'NE', e: 'E', se: 'SE', s: 'S', sw: 'SW', w: 'W', nw: 'NW' },
+    settings: {
+        title: 'Settings',
+        theme: 'Theme',
+        language: 'Language',
+        data: 'Your data',
+    },
     notFound: {
         title: 'Page not found',
         body: 'This address does not match anything on this site.',
         back: 'Back to the game',
+        offChart: 'Off the chart',
     },
 };

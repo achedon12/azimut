@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { Console } from '@/components/Console';
-import { getDictionary } from '@/i18n';
+import { PageFrame } from '@/components/PageFrame';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 import { buildBreadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 import { ArchiveView } from '@/views/ArchiveView';
@@ -11,15 +10,13 @@ import { ArchiveView } from '@/views/ArchiveView';
 export const metadata: Metadata = buildMetadata(DEFAULT_LOCALE, 'archives');
 
 export default function Page() {
-    const d = getDictionary(DEFAULT_LOCALE);
-
     return (
-        <Console locale={DEFAULT_LOCALE} routeKey="archives" readout={d.archives.title}>
+        <PageFrame locale={DEFAULT_LOCALE} routeKey="archives">
             <ArchiveView locale={DEFAULT_LOCALE} />
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: buildBreadcrumbJsonLd(DEFAULT_LOCALE, 'archives') }}
             />
-        </Console>
+        </PageFrame>
     );
 }

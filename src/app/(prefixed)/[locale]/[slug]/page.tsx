@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Console } from '@/components/Console';
-import { getDictionary } from '@/i18n';
+import { PageFrame } from '@/components/PageFrame';
 import { isLocale } from '@/i18n/config';
 import { contentKeyForSlug, contentParams } from '@/i18n/routes';
 import { buildBreadcrumbJsonLd, buildMetadata } from '@/lib/seo';
@@ -41,10 +40,8 @@ export default async function Page({
     const key = contentKeyForSlug(locale, slug);
     if (!key) notFound();
 
-    const d = getDictionary(locale);
-
     return (
-        <Console locale={locale} routeKey={key} readout={d[key].title}>
+        <PageFrame locale={locale} routeKey={key}>
             {/* Une table plutôt qu'une cascade de ternaires : à six pages, la
                 cascade devient illisible. */}
             {key === 'about' ? (
@@ -62,6 +59,6 @@ export default async function Page({
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: buildBreadcrumbJsonLd(locale, key) }}
             />
-        </Console>
+        </PageFrame>
     );
 }

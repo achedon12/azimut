@@ -1,12 +1,13 @@
 import { Fragment } from 'react';
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { getDictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import { path } from '@/i18n/routes';
+import { EditorialPage, Section, Sections } from '@/components/EditorialPage';
+import { formatDay } from '@/lib/daily';
 import { AUTHOR, HOST } from '@/lib/site';
+import { UPDATED } from '@/lib/updated';
 
-const LINK = 'text-fg underline underline-offset-4';
+const LINK = 'link';
 
 /**
  * Remplace les jetons d'un paragraphe par leurs valeurs.
@@ -53,38 +54,25 @@ export function TextPageView({ locale, page }: { locale: Locale; page: 'legal' |
     const copy = d[page];
 
     return (
-        <article className="mx-auto w-full max-w-xl px-4 py-8 sm:px-6 sm:py-12">
-            <h1 className="text-3xl text-balance">{copy.heading}</h1>
-            <p className="mt-3 text-lg text-fg-muted text-pretty">{copy.lede}</p>
-
-            <dl className="mt-8 flex flex-col gap-6">
+        <EditorialPage
+            heading={copy.heading}
+            lede={copy.lede}
+            updated={formatDay(UPDATED[page], locale)}
+            back={{ href: path('home', locale), label: copy.back }}
+        >
+            <Sections>
                 {copy.sections.map((section) => (
-                    <div key={section.title} className="flex flex-col gap-1.5">
-                        <dt className="label text-fg-muted">{section.title}</dt>
-                        <dd className="m-0 leading-relaxed text-pretty">
-                            <Filled template={section.body} />
-                        </dd>
-                    </div>
+                    <Section key={section.title} title={section.title}>
+                        <Filled template={section.body} />
+                    </Section>
                 ))}
-
-                <div className="flex flex-col gap-1.5">
-                    <dt className="label text-fg-muted">{copy.contactTitle}</dt>
-                    <dd className="m-0 leading-relaxed">
-                        {copy.contactBody}{' '}
-                        <a href={`mailto:${AUTHOR.email}`} className="text-accent underline underline-offset-4">
-                            {AUTHOR.email}
-                        </a>
-                    </dd>
-                </div>
-            </dl>
-
-            <Link
-                href={path('home', locale)}
-                className="label mt-8 inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 text-accent-contrast no-underline"
-            >
-                {copy.back}
-                <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-        </article>
+                <Section title={copy.contactTitle}>
+                    {copy.contactBody}{' '}
+                    <a href={`mailto:${AUTHOR.email}`} className="link">
+                        {AUTHOR.email}
+                    </a>
+                </Section>
+            </Sections>
+        </EditorialPage>
     );
 }

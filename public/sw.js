@@ -15,7 +15,7 @@
  *   sans aucun moyen pour le joueur de s'en apercevoir. Le cache ne sert que
  *   de filet quand le réseau ne répond pas.
  */
-const CACHE = 'azimut-v1';
+const CACHE = 'azimut-v2';
 
 self.addEventListener('install', (event) => {
     // La coquille minimale, pour que le tout premier chargement hors ligne

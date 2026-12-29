@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { getDictionary } from '@/i18n';
@@ -21,22 +21,21 @@ function statusOf(day: string): { status: Status; tries: number } {
     return { status: guesses.length >= MAX_GUESSES ? 'lost' : 'playing', tries: guesses.length };
 }
 
-/** Chaque état a sa couleur ET sa forme : un joueur daltonien distingue le
- *  rempli du contour, là où deux teintes seules se confondent. */
+/** Quatre statuts, QUATRE FORMES : aplat de terre et chiffre (trouvé),
+ *  hachures (non trouvé), contour pointillé (en cours), vide (à jouer). Un
+ *  joueur daltonien — ou une capture en niveaux de gris — distingue la forme
+ *  là où deux teintes se confondent. */
 const CELL: Record<Status, string> = {
-    won: 'border-transparent font-semibold',
-    lost: 'border-border-strong bg-bg-sunken text-fg-muted',
-    playing: 'border-accent text-accent',
-    new: 'border-border-subtle hover:border-accent',
+    won: 'bg-land font-bold text-ink',
+    lost: 'hatch text-ink',
+    playing: 'text-ink outline-2 -outline-offset-[5px] outline-dashed outline-accent',
+    new: 'text-ink',
 };
 
 function Swatch({ status, label }: { status: Status; label: string }) {
     return (
-        <span className="flex items-center gap-1.5">
-            <span
-                className={`size-3 rounded border ${CELL[status]}`}
-                style={status === 'won' ? { background: 'var(--win)' } : undefined}
-            />
+        <span className="flex items-center gap-2">
+            <span aria-hidden="true" className={`size-4 border border-line-strong ${CELL[status]} outline-offset-[-3px]`} />
             {label}
         </span>
     );
@@ -52,7 +51,6 @@ function Step({
     label: string;
     icon: typeof ChevronLeft;
 }) {
-    const shape = 'flex size-8 items-center justify-center rounded-md border border-border-subtle';
     // Hors bornes : un bouton DÉSACTIVÉ plutôt qu'absent, sinon les quatre
     // commandes se déplacent d'un mois à l'autre sous le doigt.
     return (
@@ -61,19 +59,26 @@ function Step({
             disabled={onSelect === null}
             onClick={onSelect ?? undefined}
             aria-label={label}
-            className={`${shape} text-fg-muted transition-colors enabled:hover:border-accent enabled:hover:text-fg disabled:text-fg-muted/30`}
+            className="icon-btn border border-line text-ink enabled:hover:border-accent disabled:cursor-not-allowed disabled:border-transparent disabled:text-line-strong disabled:hover:bg-transparent"
         >
-            <Icon aria-hidden="true" className="size-4" />
+            <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
         </button>
     );
 }
 
+/** Six semaines, toujours : un mois de cinq lignes et un mois de six ont
+ *  ainsi la même hauteur, et la page ne saute pas d'un mois à l'autre. */
+const CELLS = 42;
+
 /**
- * Le calendrier des parties passées.
+ * Le registre des parties passées.
  *
  * Une grille mensuelle et non une liste : c'est ce qui permet d'aller à une
  * date précise. Chaque case est un LIEN vers `/?d=…` — une partie passée se met
  * en favori et se partage.
+ *
+ * Filets partagés plutôt que 35 carrés arrondis : un tableau des marées, un
+ * journal de bord — la même famille que le reste de la table à cartes.
  */
 export function ArchiveView({ locale }: { locale: Locale }) {
     const d = getDictionary(locale);
@@ -82,36 +87,79 @@ export function ArchiveView({ locale }: { locale: Locale }) {
     const { day: today } = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
     const [month, setMonth] = useState<string | null>(null);
 
-    // ⚠️ La MÊME hauteur que le calendrier, réservée d'avance. Le jour dépend
-    // du fuseau et n'existe qu'après hydratation : sans cette réserve, la page
-    // s'allongeait d'un coup au montage et le décalage cumulé montait à 0,287,
-    // très au-dessus du seuil de 0,1.
-    if (!today) {
-        return (
-            <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-5 py-8">
-                <header className="flex flex-col gap-2">
-                    <h1 className="text-xl font-semibold tracking-tight">{d.archives.title}</h1>
-                    <p className="text-[0.9rem] text-fg-muted">{d.archives.lede}</p>
-                    <p className="numeric text-[0.8rem] text-accent">&nbsp;</p>
-                </header>
-                <div aria-hidden="true" className="h-[26.5rem] rounded-md border border-border-subtle" />
-                <p className="text-[0.75rem] leading-relaxed text-fg-muted">{d.archives.note}</p>
-            </div>
-        );
-    }
-
-    const shown = month ?? today.slice(0, 7);
+    // ⚠️ Avant hydratation, le MÊME registre, vide : même grille de 42 cases,
+    // mêmes commandes. Sans cette réserve, la page s'allongeait d'un coup au
+    // montage et le décalage cumulé montait à 0,287 — très au-dessus du seuil
+    // de 0,1. Ici il est nul, par construction.
+    const shown = today ? (month ?? today.slice(0, 7)) : null;
     const firstMonth = EPOCH.slice(0, 7);
-    const currentMonth = today.slice(0, 7);
-    const { firstWeekday, days } = buildMonthGrid(shown);
+    const currentMonth = today?.slice(0, 7) ?? '';
+    const grid = shown ? buildMonthGrid(shown) : null;
 
-    const all = playableDays(today);
+    const all = today ? playableDays(today) : [];
     const done = all.filter((day) => statusOf(day).status !== 'new').length;
 
     const stepTo = (delta: number): string | null => {
+        if (!shown) return null;
         const target = shiftMonth(shown, delta);
         return target < firstMonth || target > currentMonth ? null : target;
     };
+
+    const monthLabel = shown ? formatDay(`${shown}-01`, locale, { month: 'long', year: 'numeric' }) : '';
+    const longNames = Array.from({ length: 7 }, (_, i) =>
+        new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i))),
+    );
+
+    const cells: ReactNode[] = [];
+    if (grid && today) {
+        for (let i = 0; i < grid.firstWeekday; i++) cells.push(<span key={`avant-${i}`} aria-hidden="true" />);
+        for (const day of grid.days) {
+            const playable = day >= EPOCH && day <= today;
+            const number = Number(day.slice(8));
+            if (!playable) {
+                // ⚠️ Pas d'opacité sur le texte : elle tombait sous 4,5:1. Un
+                // jour injouable se distingue par son FOND en creux et par
+                // l'absence de lien.
+                cells.push(
+                    <span key={day} aria-hidden="true" className="readout flex items-center justify-center bg-sunken text-readout-sm text-ink-muted">
+                        {number}
+                    </span>,
+                );
+                continue;
+            }
+            const { status, tries } = statusOf(day);
+            const title =
+                status === 'won'
+                    ? tries === 1
+                        ? d.archives.statusWonOne
+                        : format(d.archives.statusWon, { count: tries })
+                    : status === 'lost'
+                      ? d.archives.statusLost
+                      : status === 'playing'
+                        ? d.archives.statusPlaying
+                        : d.archives.statusNew;
+            const isToday = day === today;
+            cells.push(
+                <Link
+                    key={day}
+                    href={`${path('home', locale)}?${DAY_PARAM}=${day}`}
+                    aria-current={isToday ? 'date' : undefined}
+                    className={`readout relative flex items-center justify-center text-readout-sm no-underline transition-shadow duration-(--dur-quick) hover:shadow-[inset_0_0_0_2px_var(--accent)] active:bg-sunken ${CELL[status]} ${
+                        isToday ? 'shadow-[inset_0_0_0_2px_var(--lamp)]' : ''
+                    }`}
+                >
+                    {number}
+                    {status === 'won' && (
+                        <sup aria-hidden="true" className="absolute top-1 right-1.5 text-[0.6875rem] leading-none font-bold">
+                            {tries}
+                        </sup>
+                    )}
+                    <span className="sr-only">{` — ${formatDay(day, locale)} : ${title}${isToday ? ` (${d.archives.today})` : ''}`}</span>
+                </Link>,
+            );
+        }
+    }
+    while (cells.length < CELLS) cells.push(<span key={`apres-${cells.length}`} aria-hidden="true" />);
 
     const steps = [
         { delta: -12, icon: ChevronsLeft, label: d.archives.prevYear },
@@ -122,120 +170,65 @@ export function ArchiveView({ locale }: { locale: Locale }) {
         { delta: 12, icon: ChevronsRight, label: d.archives.nextYear },
     ];
 
-    const monthLabel = formatDay(`${shown}-01`, locale, { month: 'long', year: 'numeric' });
-
     return (
-        <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-5 py-8">
-            <header className="flex flex-col gap-2">
-                <h1 className="text-xl font-semibold tracking-tight">{d.archives.title}</h1>
-                <p className="text-[0.9rem] text-fg-muted">{d.archives.lede}</p>
-                <p className="numeric text-[0.8rem] text-accent">
-                    {format(d.archives.countPlayed, { done, total: all.length })}
+        <div className="mx-auto grid w-full max-w-(--page-max) gap-10 px-(--gutter) py-10 lg:grid-cols-12 lg:py-14">
+            <header className="flex flex-col gap-3 lg:col-span-5">
+                <h1 className="text-h1">{d.archives.title}</h1>
+                <p className="text-lg text-ink-muted">{d.archives.lede}</p>
+                {/* Réservé même vide : le compteur n'existe qu'après hydratation. */}
+                <p className="readout min-h-6 text-readout text-ink">
+                    {today ? format(d.archives.countPlayed, { done, total: all.length }) : '\u00a0'}
                 </p>
+                <p className="mt-4 hidden max-w-[44ch] text-small text-ink-muted lg:block">{d.archives.note}</p>
             </header>
 
-            <section className="flex flex-col gap-3 rounded-md border border-border-subtle p-3">
+            <section aria-label={monthLabel || d.archives.heading} className="flex w-full flex-col gap-4 lg:col-span-7 lg:max-w-[36rem] lg:justify-self-end">
                 <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-2">
                         {steps.map(({ delta, icon, label }) => {
                             const target = stepTo(delta);
-                            return (
-                                <Step
-                                    key={delta}
-                                    onSelect={target ? () => setMonth(target) : null}
-                                    label={label}
-                                    icon={icon}
-                                />
-                            );
+                            return <Step key={delta} onSelect={target ? () => setMonth(target) : null} label={label} icon={icon} />;
                         })}
                     </div>
-                    <p className="label text-[0.65rem] text-fg">{monthLabel}</p>
-                    <div className="flex items-center gap-1">
+                    <p aria-live="polite" className="font-serif text-h3 font-semibold first-letter:uppercase">
+                        {monthLabel}
+                    </p>
+                    <div className="flex items-center gap-2">
                         {stepsAfter.map(({ delta, icon, label }) => {
                             const target = stepTo(delta);
-                            return (
-                                <Step
-                                    key={delta}
-                                    onSelect={target ? () => setMonth(target) : null}
-                                    label={label}
-                                    icon={icon}
-                                />
-                            );
+                            return <Step key={delta} onSelect={target ? () => setMonth(target) : null} label={label} icon={icon} />;
                         })}
                     </div>
                 </div>
 
-                <div className="grid grid-cols-7 gap-1">
-                    {weekdayNames(locale).map((name) => (
-                        <span key={name} className="label pb-1 text-center text-[0.55rem] text-fg-muted">
-                            {name.slice(0, 2)}
+                <div role="group" aria-label={monthLabel} className="grid grid-cols-7 border-t border-l border-line bg-surface">
+                    {weekdayNames(locale).map((name, i) => (
+                        <span key={name} className="border-r border-b border-line py-1.5 text-center text-micro text-ink-muted">
+                            <abbr title={longNames[i]} className="no-underline">
+                                {name.replace('.', '').slice(0, 2)}
+                            </abbr>
                         </span>
                     ))}
-
-                    {Array.from({ length: firstWeekday }, (_, i) => (
-                        <span key={`vide-${i}`} aria-hidden="true" />
+                    {cells.map((cell, i) => (
+                        <div key={i} className="grid aspect-square min-h-11 border-r border-b border-line [&>*]:col-start-1 [&>*]:row-start-1">
+                            {cell}
+                        </div>
                     ))}
-
-                    {days.map((day) => {
-                        const playable = day >= EPOCH && day <= today;
-                        const number = Number(day.slice(8));
-                        if (!playable) {
-                            return (
-                                // ⚠️ Pas d'opacité sur le texte : `text-fg-muted/25`
-                                // tombait à 1,9:1 et faisait chuter
-                                // l'accessibilité. Ce qui distingue un jour
-                                // injouable, c'est l'ABSENCE de bordure — une
-                                // forme, pas une teinte plus pâle.
-                                <span
-                                    key={day}
-                                    aria-hidden="true"
-                                    className="numeric flex aspect-square items-center justify-center rounded-md border border-transparent text-[0.8rem] text-fg-muted"
-                                >
-                                    {number}
-                                </span>
-                            );
-                        }
-                        const { status, tries } = statusOf(day);
-                        const title =
-                            status === 'won'
-                                ? tries === 1
-                                    ? d.archives.statusWonOne
-                                    : format(d.archives.statusWon, { count: tries })
-                                : status === 'lost'
-                                  ? d.archives.statusLost
-                                  : status === 'playing'
-                                    ? d.archives.statusPlaying
-                                    : d.archives.statusNew;
-                        return (
-                            <Link
-                                key={day}
-                                href={`${path('home', locale)}?${DAY_PARAM}=${day}`}
-                                aria-current={day === today ? 'date' : undefined}
-                                className={`numeric flex aspect-square items-center justify-center rounded-md border text-[0.8rem] no-underline transition-colors aria-[current=date]:ring-1 aria-[current=date]:ring-accent ${CELL[status]}`}
-                                style={
-                                    status === 'won'
-                                        ? { background: 'var(--win)', color: 'var(--accent-contrast)' }
-                                        : undefined
-                                }
-                            >
-                                {number}
-                                <span className="sr-only">
-                                    {` — ${formatDay(day, locale)} : ${title}`}
-                                </span>
-                            </Link>
-                        );
-                    })}
                 </div>
 
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.7rem] text-fg-muted">
+                <div className="flex flex-wrap gap-x-5 gap-y-2 text-small text-ink-muted">
                     <Swatch status="won" label={d.archives.legendWon} />
                     <Swatch status="lost" label={d.archives.legendLost} />
                     <Swatch status="playing" label={d.archives.legendPlaying} />
                     <Swatch status="new" label={d.archives.legendNew} />
+                    <span className="flex items-center gap-2">
+                        <span aria-hidden="true" className="size-4 border border-line-strong shadow-[inset_0_0_0_2px_var(--lamp)]" />
+                        {d.archives.today}
+                    </span>
                 </div>
-            </section>
 
-            <p className="text-[0.75rem] leading-relaxed text-fg-muted">{d.archives.note}</p>
+                <p className="text-small text-ink-muted lg:hidden">{d.archives.note}</p>
+            </section>
         </div>
     );
 }

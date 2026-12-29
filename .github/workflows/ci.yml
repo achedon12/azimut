@@ -65,3 +65,8 @@ jobs:
       # s'affiche en carré vide, et seulement dans la langue qui l'emploie.
       - name: Vérifier la couverture des polices
         run: npx tsx scripts/check-fonts.mts
+
+      # Lighthouse ne voit que l'état initial : les couleurs de victoire, de
+      # série ou d'effacement lui échappent. Ce contrôle lit chaque jeton.
+      - name: Vérifier les contrastes de la palette
+        run: npx tsx scripts/check-contrast.mts

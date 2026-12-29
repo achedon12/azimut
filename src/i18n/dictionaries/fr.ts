@@ -23,6 +23,11 @@ export const fr = {
         themeSystem: 'Système',
         themeLight: 'Clair',
         themeDark: 'Sombre',
+        stats: 'Journal de bord',
+        settings: 'Réglages',
+        close: 'Fermer',
+        offline: 'Hors ligne',
+        offlineHint: 'Le jeu reste jouable.',
     },
     game: {
         puzzle: 'Partie n° {number}',
@@ -50,6 +55,17 @@ export const fr = {
         backToToday: 'Revenir à aujourd’hui',
         seeArchives: 'Voir les parties passées',
         bullseye: 'Vous y êtes',
+        landfall: 'Terre !',
+        rowSummary: 'Essai {n} : {country}, {km} kilomètres, direction {direction}, proximité {closeness} %',
+        rowSummaryCorrect: 'Essai {n} : {country}, c’est la bonne réponse',
+        copyManually: 'Copiez le texte ci-dessous',
+        sharePreview: 'Aperçu du texte partagé',
+        expandChart: 'Agrandir la carte des relevés',
+        chartTitle: 'Carte des relevés',
+        legendExample: 'Un essai ressemblera à ceci',
+        silhouette: 'Silhouette du pays à trouver',
+        hintAsk: 'Un indice ?',
+        population: '{count} d’habitants',
     },
     rules: {
         title: 'Règles',
@@ -75,6 +91,11 @@ export const fr = {
                 body: 'Tout le monde a le même pays, calculé à partir de la date en heure de Paris. La partie suivante arrive à minuit.',
             },
         ],
+        exampleCaption: 'Exemple : la France proposée, l’Italie à trouver.',
+        depthLegend: 'Plus l’eau s’éclaircit, plus vous approchez de la côte.',
+        depthTitle: 'La proximité, en sondes',
+        depths: ['Grand fond', 'Large', 'Plateau', 'Haut-fond', 'Estran', 'Terre'],
+        compassCaption: 'Le cap se lit comme sur un compas : le nord en haut, les degrés dans le sens des aiguilles d’une montre.',
         back: 'Jouer',
     },
     about: {
@@ -128,7 +149,7 @@ export const fr = {
         heading: 'Un pays par jour, six essais',
         paragraphs: [
             'Azimut est un jeu de géographie quotidien. Chaque jour à minuit, un nouveau pays est tiré parmi les {count} du monde, et vous n’avez que sa silhouette pour le reconnaître. Aucune inscription, aucune application à installer : le jeu tient dans une page.',
-            'À chaque proposition, le cadran affiche la distance qui vous sépare du pays cherché et la direction dans laquelle il se trouve. Un essai lointain n’est donc jamais perdu — il délimite une région, et le suivant s’en rapproche. C’est ce va-et-vient entre distance et cap qui remplace la carte.',
+            'À chaque proposition, la rose de relèvement affiche la distance qui vous sépare du pays cherché et la direction dans laquelle il se trouve. Un essai lointain n’est donc jamais perdu — il délimite une région, et le suivant s’en rapproche. C’est ce va-et-vient entre distance et cap qui remplace la carte.',
             'La partie est la même pour tout le monde, où que vous soyez : le jour de jeu est calé sur l’heure de Paris, ce qui permet de comparer son résultat avec ses amis sans que personne ne joue en avance.',
         ],
         rulesLink: 'Lire les règles en détail',
@@ -142,6 +163,7 @@ export const fr = {
         distribution: 'Répartition des essais',
         streakBadge: 'Série {count}',
         empty: 'Revenez demain pour lancer une série.',
+        panelTitle: 'Journal de bord',
     },
     data: {
         heading: 'Vos données',
@@ -164,6 +186,21 @@ export const fr = {
         metaDescription:
             'Les évolutions d’Azimut, version par version : nouvelles fonctionnalités, corrections et changements de règle. Le journal des modifications du jeu de géographie quotidien.',
         entries: [
+            {
+                version: '0.2.0',
+                date: '2026-12-29',
+                title: 'Nouvelle apparence',
+                changes: [
+                    'Une table à cartes de jour et de nuit : nouvelle palette, nouvelle typographie, chaque écran redessiné.',
+                    'La silhouette est plus grande, et plus rien ne la recouvre pendant la partie.',
+                    'Les essais se placent à leur vraie position sur la rose de relèvement, vue depuis le pays cherché.',
+                    'Chaque essai porte une jauge de sonde à cinq segments, et l’aiguille indique le cap exact au degré près.',
+                    'Les statistiques sont consultables à tout moment, depuis l’en-tête.',
+                    'Un globe tourne jusqu’au pays en fin de partie, et l’aperçu du texte partagé s’affiche avant la copie.',
+                    'Les pays déjà proposés apparaissent barrés dans les suggestions.',
+                    'Les règles sont illustrées par de vrais exemples du jeu.',
+                ],
+            },
             {
                 version: '0.1.0',
                 date: '2026-08-21',
@@ -262,10 +299,18 @@ export const fr = {
         hintGiven: 'Continent : {continent}',
     },
     compass: { n: 'nord', ne: 'nord-est', e: 'est', se: 'sud-est', s: 'sud', sw: 'sud-ouest', w: 'ouest', nw: 'nord-ouest' },
+    compassShort: { n: 'N', ne: 'NE', e: 'E', se: 'SE', s: 'S', sw: 'SO', w: 'O', nw: 'NO' },
+    settings: {
+        title: 'Réglages',
+        theme: 'Thème',
+        language: 'Langue',
+        data: 'Vos données',
+    },
     notFound: {
         title: 'Page introuvable',
         body: 'Cette adresse ne correspond à rien sur ce site.',
         back: 'Retour au jeu',
+        offChart: 'Hors carte',
     },
 } as const;
 

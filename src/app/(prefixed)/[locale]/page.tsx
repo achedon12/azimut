@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { Console } from '@/components/Console';
+import { PageFrame } from '@/components/PageFrame';
 import { Intro } from '@/components/Intro';
 import { PuzzleReadout } from '@/components/PuzzleReadout';
 import { getDictionary } from '@/i18n';
@@ -12,10 +12,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     if (!isLocale(locale)) notFound();
 
     return (
-        <Console locale={locale} routeKey="home" readout={<PuzzleReadout locale={locale} />}>
+        <PageFrame locale={locale} routeKey="home" readout={<PuzzleReadout locale={locale} />}>
             <GameView locale={locale} />
             <Intro locale={locale} dictionary={getDictionary(locale)} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: buildJsonLd(locale) }} />
-        </Console>
+        </PageFrame>
     );
 }

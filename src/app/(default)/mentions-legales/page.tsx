@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { Console } from '@/components/Console';
-import { getDictionary } from '@/i18n';
+import { PageFrame } from '@/components/PageFrame';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 import { buildBreadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 import { TextPageView } from '@/views/TextPageView';
@@ -11,15 +10,13 @@ import { TextPageView } from '@/views/TextPageView';
 export const metadata: Metadata = buildMetadata(DEFAULT_LOCALE, 'legal');
 
 export default function Page() {
-    const d = getDictionary(DEFAULT_LOCALE);
-
     return (
-        <Console locale={DEFAULT_LOCALE} routeKey="legal" readout={d.legal.title}>
+        <PageFrame locale={DEFAULT_LOCALE} routeKey="legal">
             <TextPageView locale={DEFAULT_LOCALE} page="legal" />
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: buildBreadcrumbJsonLd(DEFAULT_LOCALE, 'legal') }}
             />
-        </Console>
+        </PageFrame>
     );
 }
