@@ -23,6 +23,11 @@ export const de: Dictionary = {
         themeSystem: 'System',
         themeLight: 'Hell',
         themeDark: 'Dunkel',
+        stats: 'Logbuch',
+        settings: 'Einstellungen',
+        close: 'Schließen',
+        offline: 'Offline',
+        offlineHint: 'Das Spiel funktioniert weiter.',
     },
     game: {
         puzzle: 'Partie Nr. {number}',
@@ -50,6 +55,17 @@ export const de: Dictionary = {
         backToToday: 'Zurück zu heute',
         seeArchives: 'Frühere Rätsel ansehen',
         bullseye: 'Du bist da',
+        landfall: 'Land in Sicht!',
+        rowSummary: 'Versuch {n}: {country}, {km} Kilometer, Richtung {direction}, Nähe {closeness} %',
+        rowSummaryCorrect: 'Versuch {n}: {country}, die richtige Antwort',
+        copyManually: 'Kopiere den Text unten',
+        sharePreview: 'Vorschau des geteilten Textes',
+        expandChart: 'Peilungskarte vergrößern',
+        chartTitle: 'Peilungskarte',
+        legendExample: 'So wird ein Versuch aussehen',
+        silhouette: 'Umriss des gesuchten Landes',
+        hintAsk: 'Ein Hinweis?',
+        population: '{count} Einwohner',
     },
     rules: {
         title: 'Regeln',
@@ -75,6 +91,11 @@ export const de: Dictionary = {
                 body: 'Alle bekommen dasselbe Land, abgeleitet aus dem Datum in Pariser Zeit. Die nächste Partie kommt um Mitternacht.',
             },
         ],
+        exampleCaption: 'Beispiel: Frankreich geraten, Italien gesucht.',
+        depthLegend: 'Je heller das Wasser, desto näher bist du der Küste.',
+        depthTitle: 'Die Nähe, als Lotung',
+        depths: ['Tiefsee', 'Offene See', 'Schelf', 'Untiefe', 'Küste', 'Land'],
+        compassCaption: 'Die Richtung liest sich wie auf einem Kompass: Norden oben, die Grad im Uhrzeigersinn.',
         back: 'Spielen',
     },
     about: {
@@ -128,7 +149,7 @@ export const de: Dictionary = {
         heading: 'Ein Land pro Tag, sechs Versuche',
         paragraphs: [
             'Azimut ist ein tägliches Geografiespiel. Jeden Tag um Mitternacht wird ein neues Land aus den {count} Ländern der Welt gezogen, und nur seine Silhouette hilft beim Erkennen. Ohne Anmeldung, ohne App: Das ganze Spiel passt auf eine Seite.',
-            'Bei jedem Versuch zeigt die Skala, wie weit das gesuchte Land entfernt liegt und in welcher Richtung. Ein weit danebenliegender Versuch ist nie verloren — er grenzt eine Region ein, und der nächste kommt näher. Dieses Wechselspiel aus Entfernung und Peilung ersetzt die Karte.',
+            'Bei jedem Versuch zeigt die Peilungskarte, wie weit das gesuchte Land entfernt liegt und in welcher Richtung. Ein weit danebenliegender Versuch ist nie verloren — er grenzt eine Region ein, und der nächste kommt näher. Dieses Wechselspiel aus Entfernung und Peilung ersetzt die Karte.',
             'Alle spielen dasselbe Rätsel, egal wo: Der Spieltag richtet sich nach der Pariser Zeit, sodass sich Ergebnisse vergleichen lassen, ohne dass jemand im Voraus spielt.',
         ],
         rulesLink: 'Die vollständigen Regeln lesen',
@@ -142,6 +163,7 @@ export const de: Dictionary = {
         distribution: 'Verteilung der Versuche',
         streakBadge: 'Serie {count}',
         empty: 'Komm morgen wieder und starte eine Serie.',
+        panelTitle: 'Logbuch',
     },
     data: {
         heading: 'Deine Daten',
@@ -164,6 +186,21 @@ export const de: Dictionary = {
         metaDescription:
             'Die Entwicklung von Azimut, Version für Version: neue Funktionen, Korrekturen und Regeländerungen. Das Änderungsprotokoll des täglichen Geografiespiels.',
         entries: [
+            {
+                version: '0.2.0',
+                date: '2026-12-29',
+                title: 'Neues Aussehen',
+                changes: [
+                    'Ein Kartentisch bei Tag und bei Nacht: neue Farben, neue Schrift, jeder Bildschirm neu gezeichnet.',
+                    'Der Umriss ist größer, und während des Spiels verdeckt ihn nichts mehr.',
+                    'Die Versuche stehen an ihrer wahren Position auf der Peilungskarte, vom gesuchten Land aus gesehen.',
+                    'Jeder Versuch trägt ein fünfteiliges Lot, und die Nadel zeigt die genaue Richtung.',
+                    'Die Statistik ist jederzeit über die Kopfzeile abrufbar.',
+                    'Am Ende dreht sich ein Globus zum Land, und der geteilte Text wird vor dem Kopieren angezeigt.',
+                    'Bereits geratene Länder erscheinen in den Vorschlägen durchgestrichen.',
+                    'Die Regeln sind mit echten Beispielen aus dem Spiel bebildert.',
+                ],
+            },
             {
                 version: '0.1.0',
                 date: '2026-08-21',
@@ -262,9 +299,17 @@ export const de: Dictionary = {
         hintGiven: 'Kontinent: {continent}',
     },
     compass: { n: 'Norden', ne: 'Nordosten', e: 'Osten', se: 'Südosten', s: 'Süden', sw: 'Südwesten', w: 'Westen', nw: 'Nordwesten' },
+    compassShort: { n: 'N', ne: 'NO', e: 'O', se: 'SO', s: 'S', sw: 'SW', w: 'W', nw: 'NW' },
+    settings: {
+        title: 'Einstellungen',
+        theme: 'Design',
+        language: 'Sprache',
+        data: 'Deine Daten',
+    },
     notFound: {
         title: 'Seite nicht gefunden',
         body: 'Diese Adresse gehört zu nichts auf dieser Seite.',
         back: 'Zurück zum Spiel',
+        offChart: 'Abseits der Karte',
     },
 };

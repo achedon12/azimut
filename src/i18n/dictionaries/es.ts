@@ -23,6 +23,11 @@ export const es: Dictionary = {
         themeSystem: 'Sistema',
         themeLight: 'Claro',
         themeDark: 'Oscuro',
+        stats: 'Cuaderno de bitácora',
+        settings: 'Ajustes',
+        close: 'Cerrar',
+        offline: 'Sin conexión',
+        offlineHint: 'El juego sigue funcionando.',
     },
     game: {
         puzzle: 'Partida n.º {number}',
@@ -50,6 +55,17 @@ export const es: Dictionary = {
         backToToday: 'Volver a hoy',
         seeArchives: 'Ver partidas anteriores',
         bullseye: 'Ya estás',
+        landfall: '¡Tierra!',
+        rowSummary: 'Intento {n}: {country}, {km} kilómetros, rumbo {direction}, cercanía {closeness} %',
+        rowSummaryCorrect: 'Intento {n}: {country}, la respuesta correcta',
+        copyManually: 'Copia el texto de abajo',
+        sharePreview: 'Vista previa del texto compartido',
+        expandChart: 'Ampliar la carta de marcaciones',
+        chartTitle: 'Carta de marcaciones',
+        legendExample: 'Así se verá un intento',
+        silhouette: 'Silueta del país que hay que encontrar',
+        hintAsk: '¿Una pista?',
+        population: '{count} habitantes',
     },
     rules: {
         title: 'Reglas',
@@ -75,6 +91,11 @@ export const es: Dictionary = {
                 body: 'Todos reciben el mismo país, calculado a partir de la fecha en hora de París. La siguiente llega a medianoche.',
             },
         ],
+        exampleCaption: 'Ejemplo: Francia propuesta, Italia por encontrar.',
+        depthLegend: 'Cuanto más clara el agua, más cerca estás de la costa.',
+        depthTitle: 'La cercanía, en sondas',
+        depths: ['Aguas profundas', 'Mar abierto', 'Plataforma', 'Bajío', 'Orilla', 'Tierra'],
+        compassCaption: 'El rumbo se lee como en una brújula: el norte arriba, los grados en el sentido de las agujas del reloj.',
         back: 'Jugar',
     },
     about: {
@@ -128,7 +149,7 @@ export const es: Dictionary = {
         heading: 'Un país al día, seis intentos',
         paragraphs: [
             'Azimut es un juego de geografía diario. Cada día a medianoche se sortea un país entre los {count} del mundo, y solo cuentas con su silueta para reconocerlo. Sin registro y sin aplicación que instalar: el juego cabe en una sola página.',
-            'En cada intento, el cuadrante muestra la distancia que te separa del país buscado y la dirección en la que se encuentra. Un intento lejano nunca se pierde: acota una región, y el siguiente se acerca. Ese vaivén entre distancia y rumbo es lo que sustituye al mapa.',
+            'En cada intento, la carta de marcaciones muestra la distancia que te separa del país buscado y la dirección en la que se encuentra. Un intento lejano nunca se pierde: acota una región, y el siguiente se acerca. Ese vaivén entre distancia y rumbo es lo que sustituye al mapa.',
             'La partida es la misma para todo el mundo, estés donde estés: el día de juego sigue la hora de París, así puedes comparar tu resultado con tus amigos sin que nadie juegue por adelantado.',
         ],
         rulesLink: 'Leer las reglas completas',
@@ -142,6 +163,7 @@ export const es: Dictionary = {
         distribution: 'Distribución de intentos',
         streakBadge: 'Racha {count}',
         empty: 'Vuelve mañana para empezar una racha.',
+        panelTitle: 'Cuaderno de bitácora',
     },
     data: {
         heading: 'Tus datos',
@@ -164,6 +186,21 @@ export const es: Dictionary = {
         metaDescription:
             'La evolución de Azimut, versión a versión: nuevas funciones, correcciones y cambios de reglas. El registro de cambios del juego de geografía diario.',
         entries: [
+            {
+                version: '0.2.0',
+                date: '2026-12-29',
+                title: 'Nueva apariencia',
+                changes: [
+                    'Una mesa de cartas de día y de noche: nuevos colores, nueva tipografía, cada pantalla redibujada.',
+                    'La silueta es más grande y nada la tapa durante la partida.',
+                    'Los intentos se colocan en su posición real en la carta de marcaciones, vistos desde el país buscado.',
+                    'Cada intento lleva una sonda de cinco segmentos, y la aguja marca el rumbo exacto.',
+                    'Las estadísticas se pueden consultar en cualquier momento desde la cabecera.',
+                    'Un globo gira hasta el país al final de la partida, y el texto compartido se muestra antes de copiarlo.',
+                    'Los países ya propuestos aparecen tachados en las sugerencias.',
+                    'Las reglas se ilustran con ejemplos reales del juego.',
+                ],
+            },
             {
                 version: '0.1.0',
                 date: '2026-08-21',
@@ -262,9 +299,17 @@ export const es: Dictionary = {
         hintGiven: 'Continente: {continent}',
     },
     compass: { n: 'norte', ne: 'noreste', e: 'este', se: 'sureste', s: 'sur', sw: 'suroeste', w: 'oeste', nw: 'noroeste' },
+    compassShort: { n: 'N', ne: 'NE', e: 'E', se: 'SE', s: 'S', sw: 'SO', w: 'O', nw: 'NO' },
+    settings: {
+        title: 'Ajustes',
+        theme: 'Tema',
+        language: 'Idioma',
+        data: 'Tus datos',
+    },
     notFound: {
         title: 'Página no encontrada',
         body: 'Esta dirección no corresponde a nada en este sitio.',
         back: 'Volver al juego',
+        offChart: 'Fuera del mapa',
     },
 };
