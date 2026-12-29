@@ -1,20 +1,13 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useId, useSyncExternalStore } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import type { Dictionary } from '@/i18n';
-import { format } from '@/i18n/format';
 import { THEME_COLORS } from '@/lib/theme';
 
 type Theme = 'system' | 'light' | 'dark';
 
 const STORAGE_KEY = 'theme';
-
-// Un seul bouton qui fait défiler les trois états, au lieu de trois boutons
-// côte à côte. L'icône affiche l'état COURANT et le nom accessible le dit à
-// voix haute : c'est ce qui rend un bouton cyclique honnête, sans quoi son
-// état est deviné.
-const ORDER: Theme[] = ['system', 'light', 'dark'];
 
 // `localStorage` est un état EXTÉRIEUR à React : le lire dans un effet pour le
 // recopier dans un `useState` marche, mais duplique la source de vérité et se
@@ -73,26 +66,49 @@ function applyTheme(next: Theme) {
     for (const listener of listeners) listener();
 }
 
-export function ThemeToggle({ dictionary }: { dictionary: Dictionary }) {
-    const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+// Trois boutons radio plutôt qu'un bouton cyclique : l'état se VOIT, au lieu
+// de se deviner à une icône. De vrais <input type="radio"> — les flèches du
+// clavier, le nom du groupe et l'état coché viennent du navigateur — habillés
+// en commande segmentée.
+const OPTIONS: { value: Theme; icon: typeof Sun }[] = [
+    { value: 'system', icon: Monitor },
+    { value: 'light', icon: Sun },
+    { value: 'dark', icon: Moon },
+];
 
-    const Icon = { system: Monitor, light: Sun, dark: Moon }[theme];
-    const modeLabel = {
+export function ThemeRadio({ dictionary }: { dictionary: Dictionary }) {
+    const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+    // Deux groupes peuvent coexister (pied de page et réglages) : chacun son
+    // nom, sinon cocher l'un décocherait l'autre.
+    const name = useId();
+    const labels: Record<Theme, string> = {
         system: dictionary.header.themeSystem,
         light: dictionary.header.themeLight,
         dark: dictionary.header.themeDark,
-    }[theme];
-    const label = format(dictionary.header.themeToggle, { mode: modeLabel });
+    };
 
     return (
-        <button
-            type="button"
-            onClick={() => applyTheme(ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length] ?? 'system')}
-            title={label}
-            className="flex size-8 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-bg-sunken hover:text-fg"
-        >
-            <Icon aria-hidden="true" className="size-[1.05rem]" strokeWidth={2} />
-            <span className="sr-only">{label}</span>
-        </button>
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+            <legend className="sr-only">{dictionary.header.themeLabel}</legend>
+            <div className="inline-flex rounded-[3px] border border-line-strong p-0.5">
+                {OPTIONS.map(({ value, icon: Icon }) => (
+                    <label
+                        key={value}
+                        className="relative flex min-h-11 cursor-pointer items-center gap-2 rounded-[2px] px-3 text-small text-ink-muted transition-colors duration-(--dur-quick) select-none hover:text-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+                    >
+                        <input
+                            type="radio"
+                            name={name}
+                            value={value}
+                            checked={theme === value}
+                            onChange={() => applyTheme(value)}
+                            className="sr-only"
+                        />
+                        <Icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
+                        {labels[value]}
+                    </label>
+                ))}
+            </div>
+        </fieldset>
     );
 }

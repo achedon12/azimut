@@ -1,61 +1,69 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Dictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import { path, type RouteKey } from '@/i18n/routes';
-import { LocaleSwitcher } from './LocaleSwitcher';
-import { ThemeToggle } from './ThemeToggle';
+import { HeaderControls } from './HeaderControls';
+import { Logo } from './Logo';
 
+/**
+ * L'en-tête : l'identité à gauche, les trois commandes fréquentes à droite.
+ * Tout le reste vit dans le pied de page.
+ *
+ * Collant, sur un fond presque opaque et un filet : une barre d'instrument se
+ * signale par une ligne, pas par une surface ni par une ombre.
+ */
 export function SiteHeader({
     locale,
     routeKey,
     dictionary,
+    readout,
 }: {
     locale: Locale;
     routeKey: RouteKey;
     dictionary: Dictionary;
+    /** La date de la partie, en bureau et sur l'accueil seulement. */
+    readout?: ReactNode;
 }) {
+    const nav = [
+        { key: 'rules' as const, label: dictionary.header.navRules },
+        { key: 'archives' as const, label: dictionary.header.navArchives },
+        { key: 'about' as const, label: dictionary.header.navAbout },
+    ];
+
     return (
-        // Un filet d'un pixel, pas de fond translucide : une barre d'appareil
-        // se signale par une ligne, pas par une surface.
-        <header className="sticky top-0 z-50 border-b border-border-subtle bg-bg/95">
-            <div className="mx-auto flex w-full max-w-xl items-center gap-4 px-4 py-2 sm:px-6">
-                <Link
-                    href={path('home', locale)}
-                    aria-current={routeKey === 'home' ? 'page' : undefined}
-                    className="flex shrink-0 items-center gap-2 text-fg no-underline"
-                >
-                    {/* Rose des vents : une aiguille et son cercle gradué. Le
-                        nom du jeu EST cet instrument. */}
-                    <svg aria-hidden="true" viewBox="0 0 32 32" className="size-6 shrink-0">
-                        <circle cx="16" cy="16" r="14" fill="none" className="stroke-accent" strokeWidth="1.5" />
-                        <path d="M16 4l2.8 9.2L28 16l-9.2 2.8L16 28l-2.8-9.2L4 16l9.2-2.8Z" className="fill-accent" />
-                    </svg>
-                    {/* Le nom en capitales espacées : une plaque gravée. */}
-                    <span className="label text-[0.78rem] font-medium text-fg">
-                        {dictionary.header.brand}
-                    </span>
+        <header
+            className="sticky top-0 z-40 border-b border-line bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] backdrop-blur-[2px]"
+            style={{ paddingInline: 'env(safe-area-inset-left) env(safe-area-inset-right)' }}
+        >
+            <div className="mx-auto flex h-(--header-h) w-full max-w-(--page-max) items-center gap-6 px-(--gutter)">
+                <Link href={path('home', locale)} className="-ml-1 flex min-h-11 items-center rounded-[3px] px-1 no-underline">
+                    <Logo name={dictionary.header.brand} />
                 </Link>
 
-                <div className="ml-auto flex items-center gap-3">
-                    <nav aria-label={dictionary.header.navLabel} className="hidden xs:flex xs:items-center xs:gap-3">
-                        <Link
-                            href={path('rules', locale)}
-                            aria-current={routeKey === 'rules' ? 'page' : undefined}
-                            className="label text-fg-muted no-underline transition-colors hover:text-fg aria-[current=page]:text-fg"
-                        >
-                            {dictionary.header.navRules}
-                        </Link>
-                        <Link
-                            href={path('about', locale)}
-                            aria-current={routeKey === 'about' ? 'page' : undefined}
-                            className="label text-fg-muted no-underline transition-colors hover:text-fg aria-[current=page]:text-fg"
-                        >
-                            {dictionary.header.navAbout}
-                        </Link>
-                    </nav>
-                    <span aria-hidden="true" className="hidden h-3.5 w-px bg-border-strong xs:block" />
-                    <LocaleSwitcher locale={locale} routeKey={routeKey} dictionary={dictionary} />
-                    <ThemeToggle dictionary={dictionary} />
+                {/* En bureau, la navigation se lit en toutes lettres. L'état
+                    courant est SOULIGNÉ, pas seulement coloré. */}
+                <nav aria-label={dictionary.header.navLabel} className="hidden lg:block">
+                    <ul className="flex items-center gap-1">
+                        {nav.map((item) => (
+                            <li key={item.key}>
+                                <Link
+                                    href={path(item.key, locale)}
+                                    aria-current={routeKey === item.key ? 'page' : undefined}
+                                    className="inline-flex min-h-11 items-center rounded-[3px] px-3 text-ink-muted no-underline decoration-accent decoration-2 underline-offset-[10px] transition-colors duration-(--dur-quick) hover:text-ink active:bg-sunken aria-[current=page]:text-ink aria-[current=page]:underline"
+                                >
+                                    {item.label}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+
+                <div className="ml-auto flex items-center gap-1">
+                    {readout && (
+                        <span className="mr-3 hidden font-serif text-small text-ink-muted italic lg:inline">{readout}</span>
+                    )}
+                    <HeaderControls locale={locale} routeKey={routeKey} />
                 </div>
             </div>
         </header>

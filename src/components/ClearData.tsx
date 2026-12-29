@@ -18,7 +18,7 @@ export function ClearData({ dictionary }: { dictionary: Dictionary }) {
 
     if (state === 'done') {
         return (
-            <p aria-live="polite" className="text-[0.9rem] text-fg-muted">
+            <p aria-live="polite" className="text-small text-ink-muted">
                 {d.done}
             </p>
         );
@@ -37,15 +37,16 @@ export function ClearData({ dictionary }: { dictionary: Dictionary }) {
                         // visite.
                         window.location.reload();
                     }}
-                    className="label rounded-md px-4 py-2 text-accent-contrast"
-                    style={{ background: 'var(--step-5)' }}
+                    // Le rouge d'effacement, et seulement ici : c'est le seul
+                    // geste du site qu'on ne peut pas défaire.
+                    className="btn border border-danger bg-danger text-surface hover:opacity-90"
                 >
                     {d.confirm}
                 </button>
                 <button
                     type="button"
                     onClick={() => setState('idle')}
-                    className="label rounded-md border border-border-strong px-4 py-2 text-fg-muted"
+                    className="btn btn-secondary"
                 >
                     {d.cancel}
                 </button>
@@ -57,9 +58,9 @@ export function ClearData({ dictionary }: { dictionary: Dictionary }) {
         <button
             type="button"
             onClick={() => setState('asking')}
-            className="label inline-flex items-center gap-2 rounded-md border border-border-strong px-4 py-2 text-fg-muted transition-colors hover:border-accent hover:text-fg"
+            className="btn btn-secondary self-start"
         >
-            <Trash2 aria-hidden="true" className="size-4" />
+            <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
             {d.clear}
         </button>
     );
