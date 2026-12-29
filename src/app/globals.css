@@ -1,153 +1,285 @@
 @import 'tailwindcss';
 
 /* ──────────────────────────────────────────────────────────────────────────
-   Palette — instrument de navigation
+   Palette — la table à cartes
+
+   Azimut se joue comme on fait le point : une côte inconnue sous les yeux, un
+   cap et une distance relevés depuis un point connu, des traits qui se
+   recoupent. L'identité emprunte donc à la carte HYDROGRAPHIQUE moderne —
+   eau imprimée, terre chamois, encre de Prusse — et à sa seule couleur de
+   navigation, le magenta, réservé aux routes, aux roses et aux feux.
 
    Volontairement ÉLOIGNÉE du panneau `jeux.leoderoin.fr` : celui-ci est un
-   papier crème, chaleureux et arrondi. Azimut est un appareil de mesure —
-   fond froid, filets d'un pixel, angles courts, chiffres à chasse fixe.
-   Deux sites de la même main ne doivent pas se confondre.
+   papier crème, chaleureux et arrondi. Ici le papier est froid et bleuté, les
+   angles courts, le trait gravé. Deux sites de la même main ne doivent pas se
+   confondre.
 
-   Le bleu de relèvement est la seule couleur d'interface. Les autres teintes
-   saturées appartiennent à l'échelle de PROXIMITÉ : elles portent une
-   information, elles ne décorent pas.
+   Le magenta est la seule couleur d'INTERFACE. L'échelle de sonde, elle,
+   porte une information (la proximité) : elle ne décore jamais, et aucun texte
+   n'est écrit dans une de ses teintes.
 
-   Chaque couleur a sa valeur de base sur `:root`. Une couleur définie
+   ⚠️ Chaque couleur a sa valeur de base sur `:root`. Une couleur définie
    UNIQUEMENT dans un bloc @media ou [data-theme] disparaît dans les deux
    autres états — et « système » est justement celui qu'on oublie de tester.
+   Les contrastes sont vérifiés par `npm run check:contrast`, qui lit CE
+   fichier : une retouche qui casse un seuil casse la construction.
    ────────────────────────────────────────────────────────────────────────── */
 :root {
-    --bg: #e7ecf1;
-    --bg-elevated: #f5f8fb;
-    --bg-sunken: #d9e1e9;
-    --fg: #0e1a28;
-    --fg-muted: #4d5f74;
-    --border: #c2cedb;
-    --border-strong: #9dafc1;
-    --accent: #0d3b66;
-    --accent-contrast: #f5f8fb;
-    --ring: #0d3b66;
-    --rings: rgb(14 26 40 / 0.05);
+    /* Carte de jour. */
+    --bg: #edf2f0; /* oklch(95.7% 0.006 170) — eau profonde imprimée */
+    --surface: #fafbf8; /* oklch(98.6% 0.004 122) — la planche */
+    --sunken: #dde8e8; /* oklch(92.3% 0.012 197) — eau peu profonde */
+    --ink: #13233a; /* oklch(25.5% 0.049 257) — 13,96:1 sur --bg */
+    --ink-muted: #475a6b; /* oklch(45.9% 0.036 246) — 6,31:1 */
+    --line: #b7c6c9; /* filets décoratifs, jamais porteurs d'information */
+    --line-strong: #728891; /* 3,29:1 — bord des contrôles, WCAG 1.4.11 */
+    --accent: #a3195f; /* oklch(47.7% 0.179 356) — magenta hydrographique */
+    --accent-ink: #fafbf8;
+    --lamp: #855400; /* ocre : la série, « aujourd'hui » */
+    --land: #e6d6a3; /* chamois */
+    --coast: #13233a; /* de jour, la côte est imprimée à l'encre */
+    --water-line: #9fc3d1; /* hachures côtières, isobathes */
+    --win: #1b6a4c;
+    --win-soft: #d6ebdd;
+    --danger: #a1281f;
 
-    /* Échelle de proximité, du plus froid au plus chaud. Cinq paliers : en
-       dessous les sauts se voient, au-dessus deux essais voisins deviennent
-       indiscernables.
-       ⚠️ La CLARTÉ varie autant que la teinte, et c'est délibéré. Les teintes
-       chaudes tombent sur la même ligne de confusion en vision deutéranope :
-       l'ancienne échelle y séparait deux paliers voisins de ΔE 3,3, autant dire
-       pas du tout. La clarté, elle, survit à tous les daltonismes.
-       Vérifié : ΔE ≥ 13 sur les quatre visions simulées, contraste ≥ 4,7 sur le
-       fond — l'ancienne palette claire tombait à 3,4, sous le minimum, ce que
-       Lighthouse ne voyait pas puisque ces couleurs n'apparaissent qu'après un
-       essai. */
-    --step-1: #205aa3;
-    --step-2: #2b7266;
-    --step-3: #865702;
-    --step-4: #692d03;
-    --step-5: #520101;
-    --win: #0f6b45;
-    --win-soft: #d7ecdf;
+    /* Échelle de sonde : du grand fond à l'estran. Plus on approche, plus
+       « l'eau devient claire », et la réponse est la terre.
+       ⚠️ La CLARTÉ croît de façon strictement monotone (36 → 51 → 65 → 77 →
+       86 %) et la teinte va du bleu au jaune : un axe que la deutéranopie et la
+       protanopie préservent. Les deux derniers paliers, proches en clarté,
+       sont opposés sur cet axe. Et la couleur n'est jamais seule : la jauge
+       compte ses segments. Les paliers pâles sont TOUJOURS cernés d'encre. */
+    --depth-1: #1e3d6e;
+    --depth-2: #2c6a98;
+    --depth-3: #4f9bb0;
+    --depth-4: #86c0bc;
+    --depth-5: #e9ce73;
+
+    --shadow-float: 0 1px 0 rgb(19 35 58 / 0.06), 0 8px 24px -8px rgb(19 35 58 / 0.22);
+    --backdrop: rgb(11 22 34 / 0.5);
+    --hatch-opacity: 1;
+    --graticule-opacity: 0.6;
+
+    /* Mouvement. La sortie dure environ 65 % de l'entrée : on quitte plus vite
+       qu'on n'arrive. */
+    --dur-press: 90ms;
+    --dur-quick: 160ms;
+    --dur-base: 240ms;
+    --dur-exit: 160ms;
+    --dur-plot: 520ms;
+    --dur-needle: 900ms;
+    --dur-reveal: 1400ms;
+    --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+    /* Ressort amorti : l'aiguille dépasse son cap d'environ 24 %, revient, se
+       cale — le geste d'un compas qu'on vient de poser. */
+    --ease-needle: linear(
+        0,
+        0.333,
+        0.704,
+        1.002,
+        1.178,
+        1.237,
+        1.21,
+        1.14,
+        1.061,
+        0.999,
+        0.962,
+        0.95,
+        0.956,
+        0.971,
+        0.987,
+        1,
+        1.008,
+        1.011,
+        1.009,
+        1.006,
+        1
+    );
 }
 
+/* Passerelle de nuit : la même carte sous l'éclairage réduit d'une passerelle,
+   à la manière des palettes de nuit des cartes électroniques. Fond bleu nuit
+   et non noir neutre, magenta adouci en rose de cadran, et une lampe ambre
+   pour les rares points chauds.
+
+   ⚠️ Déclarée DEUX fois, à l'identique : une règle @media ne s'applique pas
+   quand la machine est en clair, il faut une seconde source pour que le choix
+   « sombre » l'emporte dans les deux sens. `check:contrast` vérifie que les
+   deux blocs ne divergent pas. */
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) {
-        --bg: #060b12;
-        --bg-elevated: #0d1621;
-        --bg-sunken: #091018;
-        --fg: #dde8f2;
-        --fg-muted: #7d92a8;
-        --border: #16232f;
-        --border-strong: #2b3d4f;
-        /* Cyan de cadran : la couleur d'un afficheur, pas d'un site web. */
-        --accent: #4cc9f0;
-        --accent-contrast: #041019;
-        --ring: #4cc9f0;
-        --rings: rgb(76 201 240 / 0.07);
-
-        /* Voir la note du thème clair : ΔE ≥ 10,4 sur les quatre visions. */
-        --step-1: #3d8fd4;
-        --step-2: #37cfc2;
-        --step-3: #f7dc6b;
-        --step-4: #f0913c;
-        --step-5: #dd4b3a;
-        --win: #4fd18a;
-        --win-soft: #08281c;
+        --bg: #0b1622;
+        --surface: #112232;
+        --sunken: #071019;
+        --ink: #dce4ea;
+        --ink-muted: #93a5b6;
+        --line: #223649;
+        --line-strong: #58758f;
+        --accent: #f08dc6;
+        --accent-ink: #1a0a12;
+        --lamp: #e8b65a;
+        --land: #3b3524;
+        --coast: #e3d2a0;
+        --water-line: #1c3b52;
+        --win: #86d29e;
+        --win-soft: #0f2e22;
+        --danger: #f08a7e;
+        --depth-1: #4070a6;
+        --depth-2: #4a8fbf;
+        --depth-3: #5fb5c6;
+        --depth-4: #a6dcd1;
+        --depth-5: #f0d488;
+        --shadow-float: 0 1px 0 rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+        --backdrop: rgb(3 7 12 / 0.66);
     }
 }
 
-/* Sombre FORCÉ. Duplication volontaire : une règle @media ne s'applique pas
-   quand la machine est en clair, il faut une seconde source pour que le bouton
-   l'emporte dans les deux sens. */
 :root[data-theme='dark'] {
-    --bg: #060b12;
-    --bg-elevated: #0d1621;
-    --bg-sunken: #091018;
-    --fg: #dde8f2;
-    --fg-muted: #7d92a8;
-    --border: #16232f;
-    --border-strong: #2b3d4f;
-    --accent: #4cc9f0;
-    --accent-contrast: #041019;
-    --ring: #4cc9f0;
-    --rings: rgb(76 201 240 / 0.07);
-
-    --step-1: #3d8fd4;
-    --step-2: #37cfc2;
-    --step-3: #f7dc6b;
-    --step-4: #f0913c;
-    --step-5: #dd4b3a;
-    --win: #4fd18a;
-    --win-soft: #08281c;
+    --bg: #0b1622;
+    --surface: #112232;
+    --sunken: #071019;
+    --ink: #dce4ea;
+    --ink-muted: #93a5b6;
+    --line: #223649;
+    --line-strong: #58758f;
+    --accent: #f08dc6;
+    --accent-ink: #1a0a12;
+    --lamp: #e8b65a;
+    --land: #3b3524;
+    --coast: #e3d2a0;
+    --water-line: #1c3b52;
+    --win: #86d29e;
+    --win-soft: #0f2e22;
+    --danger: #f08a7e;
+    --depth-1: #4070a6;
+    --depth-2: #4a8fbf;
+    --depth-3: #5fb5c6;
+    --depth-4: #a6dcd1;
+    --depth-5: #f0d488;
+    --shadow-float: 0 1px 0 rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+    --backdrop: rgb(3 7 12 / 0.66);
 }
 
+/* Contraste renforcé : mêmes trois sources que le thème. Les hachures et le
+   graticule passent à pleine opacité, la rose géante du fond disparaît. */
 @media (prefers-contrast: more) {
     :root {
-        --fg-muted: #2c3b4d;
-        --border: #a5b4c4;
-        --border-strong: #7d90a4;
+        --ink-muted: #2e3f50;
+        --line: #8fa3ab;
+        --line-strong: #4f6670;
+        --graticule-opacity: 1;
     }
 }
 
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) {
-        --fg-muted: #b6c8da;
-        --border: #2a3a49;
-        --border-strong: #4a6076;
+        --ink-muted: #b9c8d6;
+        --line: #34506a;
+        --line-strong: #7c98b2;
     }
 }
 
 @media (prefers-contrast: more) {
     :root[data-theme='dark'] {
-        --fg-muted: #b6c8da;
-        --border: #2a3a49;
-        --border-strong: #4a6076;
+        --ink-muted: #b9c8d6;
+        --line: #34506a;
+        --line-strong: #7c98b2;
     }
 }
 
 @theme inline {
     --breakpoint-xs: 26rem;
+    --breakpoint-sm: 40rem;
+    --breakpoint-md: 48rem;
+    --breakpoint-lg: 64rem;
+    --breakpoint-xl: 80rem;
 
     --color-bg: var(--bg);
-    --color-bg-elevated: var(--bg-elevated);
-    --color-bg-sunken: var(--bg-sunken);
-    --color-fg: var(--fg);
-    --color-fg-muted: var(--fg-muted);
-    --color-border-subtle: var(--border);
-    --color-border-strong: var(--border-strong);
+    --color-surface: var(--surface);
+    --color-sunken: var(--sunken);
+    --color-ink: var(--ink);
+    --color-ink-muted: var(--ink-muted);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
     --color-accent: var(--accent);
-    --color-accent-contrast: var(--accent-contrast);
+    --color-accent-ink: var(--accent-ink);
+    --color-lamp: var(--lamp);
+    --color-land: var(--land);
+    --color-coast: var(--coast);
+    --color-water-line: var(--water-line);
+    --color-win: var(--win);
+    --color-win-soft: var(--win-soft);
+    --color-danger: var(--danger);
+    --color-depth-1: var(--depth-1);
+    --color-depth-2: var(--depth-2);
+    --color-depth-3: var(--depth-3);
+    --color-depth-4: var(--depth-4);
+    --color-depth-5: var(--depth-5);
 
     /* Posées par next/font sur <html>. Le suffixe `-local` est obligatoire :
        `--font-sans` est déjà un jeton Tailwind. */
     --font-sans: var(--font-sans-local);
+    --font-serif: var(--font-serif-local);
     --font-mono: var(--font-mono-local);
+
+    --text-hero: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
+    --text-hero--line-height: 1.05;
+    --text-hero--letter-spacing: -0.015em;
+    --text-h1: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    --text-h1--line-height: 1.1;
+    --text-h2: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+    --text-h2--line-height: 1.2;
+    --text-h3: 1.125rem;
+    --text-h3--line-height: 1.3;
+    --text-body: 1rem;
+    --text-body--line-height: 1.55;
+    --text-small: 0.875rem;
+    --text-small--line-height: 1.45;
+    /* Le plancher du site : rien n'est écrit sous 13 px. */
+    --text-micro: 0.8125rem;
+    --text-micro--line-height: 1.4;
+    --text-readout-lg: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    --text-readout-lg--line-height: 1;
+    --text-readout: 1rem;
+    --text-readout--line-height: 1;
+    --text-readout-sm: 0.8125rem;
+    --text-readout-sm--line-height: 1;
+
+    /* Une carte imprimée n'a pas de coins mous. */
+    --radius-0: 0;
+    --radius-1: 3px;
+    --radius-2: 6px;
+
+    --shadow-float: var(--shadow-float);
 }
 
 @layer base {
     html {
         color-scheme: light;
         -webkit-text-size-adjust: 100%;
-        --header-h: 3rem;
+        touch-action: manipulation;
+        /* L'état appuyé de chaque contrôle remplace le flash gris d'iOS. */
+        -webkit-tap-highlight-color: transparent;
+        scrollbar-color: var(--line-strong) var(--bg);
+        --header-h: 3.5rem;
+        --gutter: 1rem;
+        --page-max: 72rem;
+    }
+
+    @media (min-width: 30rem) {
+        html {
+            --gutter: 1.5rem;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        html {
+            --header-h: 4rem;
+            --gutter: 2rem;
+        }
     }
 
     @media (prefers-color-scheme: dark) {
@@ -162,69 +294,34 @@
 
     body {
         /* Le fond doit être explicite : laissé transparent, la page emprunte
-           celui du navigateur et clignote au chargement d'un thème sombre.
-
-           Des cercles concentriques plutôt qu'un quadrillage : c'est l'écran
-           d'un appareil de relèvement, et ça ne ressemble à rien d'autre sur
-           les autres sites. En `background-image` — aucun nœud de plus. */
+           celui du navigateur et clignote au chargement d'un thème sombre. */
         background-color: var(--bg);
-        /* Aucune texture de fond : le cadran porte déjà toutes les lignes de
-           la page. En ajouter ferait deux grilles concurrentes. */
-        color: var(--fg);
+        color: var(--ink);
         font-family: var(--font-sans);
+        font-size: var(--text-body);
+        line-height: 1.55;
         min-height: 100dvh;
-        text-rendering: optimizeLegibility;
     }
 
     h1,
     h2,
     h3 {
-        font-weight: 700;
-        letter-spacing: -0.02em;
+        text-wrap: balance;
     }
 
-    /* Tous les nombres du jeu sont à chasse fixe : distances et pourcentages
-       s'alignent alors en colonne d'un essai au suivant, et l'écran se lit
-       comme un cadran plutôt que comme une page. */
-    .numeric {
-        font-family: var(--font-mono);
-        font-variant-numeric: tabular-nums;
-        letter-spacing: -0.02em;
+    h1,
+    h2 {
+        font-family: var(--font-serif);
+        font-weight: 600;
     }
 
-    /* Le balayage du cadran : une seule idée d'animation sur tout le site.
-       Lent et discret — c'est ce qui donne à l'écran l'air d'être ALLUMÉ, sans
-       demander l'attention. `prefers-reduced-motion` l'arrête. */
-    @keyframes sweep {
-        to {
-            transform: rotate(360deg);
-        }
+    p {
+        text-wrap: pretty;
     }
 
-    .sweep {
-        animation: sweep 9s linear infinite;
-        /* ⚠️ `fill-box`, et un cercle sans peinture dans le groupe pour lui
-           donner la boîte du cadran — voir `Radar.tsx`.
-
-           En `view-box`, la spec ne dit pas clairement d'où partent les
-           longueurs de `transform-origin` : Chrome les mesure depuis l'origine
-           du repère utilisateur, pas depuis le coin du viewBox. Avec un viewBox
-           `-10 -12 …`, le `50% 50%` qui était écrit ici tombait donc sur
-           (110, 112) au lieu de (100, 100), et le faisceau tournait autour d'un
-           point décalé de 15 unités : son sommet quittait le centre et sa
-           pointe franchissait l'anneau.
-
-           50 % de sa PROPRE boîte ne dépend d'aucune interprétation. */
-        transform-box: fill-box;
-        transform-origin: 50% 50%;
-    }
-
-    /* Micro-intitulés d'instrument : petits, espacés, en capitales. */
-    .label {
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
+    ::selection {
+        background: color-mix(in srgb, var(--accent) 22%, transparent);
+        color: var(--ink);
     }
 
     [id] {
@@ -232,9 +329,13 @@
     }
 
     :focus-visible {
-        outline: 2px solid var(--ring);
+        outline: 2px solid var(--accent);
         outline-offset: 2px;
-        border-radius: 2px;
+    }
+
+    /* Sur un fond magenta, un anneau magenta disparaît. */
+    .bg-accent:focus-visible {
+        outline-color: var(--ink);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -242,8 +343,412 @@
         *::before,
         *::after {
             animation-duration: 0.01ms !important;
+            animation-delay: 0ms !important;
             animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
         }
+    }
+}
+
+@layer components {
+    /* Toutes les VALEURS mesurées — km, %, degrés, compte à rebours — sont en
+       B612 Mono : une police dessinée pour les instruments de bord, à chasse
+       fixe, qui aligne les chiffres en colonne d'un essai au suivant. Jamais
+       pour un intitulé. */
+    .readout {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0;
+    }
+
+    /* Le cadre gradué — le « neatline » des cartes : un filet d'encre, puis
+       une bande de segments alternés encre / papier tous les 16 px, chacun une
+       « minute » d'arc. Réservé à ce qui est CARTOGRAPHIÉ : la planche, la
+       fiche de fin, l'image de partage.
+       Zéro image, zéro nœud : un pseudo-élément et quatre dégradés. */
+    .neatline {
+        position: relative;
+        border: 1px solid var(--ink);
+        border-radius: 0;
+    }
+
+    .neatline::before {
+        content: '';
+        position: absolute;
+        inset: 3px;
+        pointer-events: none;
+        z-index: 1;
+        border: 1px solid var(--ink);
+        background:
+            repeating-linear-gradient(90deg, var(--ink) 0 16px, transparent 16px 32px) top left / 100% 4px no-repeat,
+            repeating-linear-gradient(90deg, var(--ink) 0 16px, transparent 16px 32px) bottom left / 100% 4px no-repeat,
+            repeating-linear-gradient(180deg, var(--ink) 0 16px, transparent 16px 32px) top left / 4px 100% no-repeat,
+            repeating-linear-gradient(180deg, var(--ink) 0 16px, transparent 16px 32px) top right / 4px 100% no-repeat;
+    }
+
+    /* Le graticule : méridiens et parallèles très fins, maille large. Pas un
+       papier millimétré — décalé du centre, et interrompu avant le cadre. */
+    .graticule {
+        background-image:
+            linear-gradient(to right, color-mix(in srgb, var(--line) calc(var(--graticule-opacity) * 100%), transparent) 1px, transparent 1px),
+            linear-gradient(to bottom, color-mix(in srgb, var(--line) calc(var(--graticule-opacity) * 100%), transparent) 1px, transparent 1px);
+        background-size: 48px 48px;
+        background-position: 19px 13px;
+    }
+
+    /* Hachures à 45° : « non trouvé » dans le registre. Une FORME, que les
+       niveaux de gris conservent, et pas une teinte de plus. */
+    .hatch {
+        background-image: repeating-linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--ink-muted) 55%, transparent) 0 1px,
+            transparent 1px 5px
+        );
+    }
+
+    /* L'épaisseur de papier de la planche : un filet décalé, plat, sans flou.
+       La seule fantaisie d'élévation du site — une feuille posée sur la table. */
+    .paper {
+        box-shadow: 3px 3px 0 0 var(--line);
+    }
+
+    /* Les liens de texte : soulignés, toujours. Une couleur seule ne suffit
+       pas à dire « ceci est un lien ». */
+    .link {
+        color: var(--accent);
+        text-decoration-line: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        transition: text-decoration-thickness var(--dur-quick) var(--ease-out);
+    }
+
+    .link:hover {
+        text-decoration-thickness: 2px;
+    }
+
+    /* Les deux boutons du site. Un seul système : plein pour l'action
+       principale, filet pour le reste. Les deux s'enfoncent d'un pixel à
+       l'appui. */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding-inline: 1.25rem;
+        border-radius: var(--radius-1);
+        font-weight: 700;
+        line-height: 1.2;
+        text-decoration: none;
+        transition:
+            background-color var(--dur-quick) var(--ease-out),
+            border-color var(--dur-quick) var(--ease-out),
+            color var(--dur-quick) var(--ease-out),
+            transform var(--dur-press) var(--ease-out);
+    }
+
+    .btn:active {
+        transform: translateY(1px);
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+        background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+    }
+
+    .btn-primary:active {
+        background: color-mix(in srgb, var(--accent) 78%, var(--ink));
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line-strong);
+    }
+
+    .btn-secondary:hover {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 6%, transparent);
+    }
+
+    .btn-secondary:active {
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    /* Bouton icône de l'en-tête : 44 px de cible, icône de 20 px. */
+    .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2.75rem;
+        height: 2.75rem;
+        border-radius: var(--radius-1);
+        color: var(--ink);
+        transition:
+            background-color var(--dur-quick) var(--ease-out),
+            color var(--dur-quick) var(--ease-out),
+            transform var(--dur-press) var(--ease-out);
+    }
+
+    .icon-btn:hover {
+        background: color-mix(in srgb, var(--ink) 7%, transparent);
+    }
+
+    .icon-btn:active {
+        background: color-mix(in srgb, var(--ink) 12%, transparent);
+        transform: translateY(1px);
+    }
+
+    /* Les panneaux <dialog> : feuille ancrée en bas sur mobile, panneau
+       centré en bureau. Le piège de focus et Échap viennent du navigateur. */
+    .panel {
+        margin: auto auto 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: 85dvh;
+        padding: 0;
+        border: 1px solid var(--line-strong);
+        border-bottom: 0;
+        border-radius: var(--radius-2) var(--radius-2) 0 0;
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: var(--shadow-float);
+        overscroll-behavior: contain;
+    }
+
+    .panel[open] {
+        animation: panel-in var(--dur-base) var(--ease-out);
+    }
+
+    .panel::backdrop {
+        background: var(--backdrop);
+    }
+
+    .panel[open]::backdrop {
+        animation: fade-in var(--dur-base) var(--ease-out);
+    }
+
+    @media (min-width: 40rem) {
+        .panel {
+            margin: auto;
+            max-width: 28rem;
+            border-bottom: 1px solid var(--line-strong);
+            border-radius: var(--radius-2);
+        }
+    }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Mouvement
+
+   ⚠️ Rien d'autre que `transform`, `opacity`, `stroke-dashoffset` — et
+   `clip-path` pour la seule étiquette du pays révélé. Aucune boucle infinie :
+   le mouvement RÉPOND au joueur, il ne tourne pas tout seul.
+
+   Toutes ces animations partent d'un état et ARRIVENT au style ordinaire de
+   l'élément : en mouvement réduit, la règle globale les ramène à 0,01 ms et
+   l'état final s'affiche directement.
+   ────────────────────────────────────────────────────────────────────────── */
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+/* L'aiguille part du nord et se cale sur son cap. Une animation et non une
+   transition sur `--deg` : une transition se rejouerait au changement de
+   langue ou de thème. */
+@keyframes needle-settle {
+    from {
+        transform: rotate(0deg);
+    }
+}
+
+.needle {
+    /* ⚠️ `fill-box`, et un cercle sans peinture dans le groupe pour lui donner
+       une boîte symétrique autour du pivot. En `view-box`, la spec ne dit pas
+       clairement d'où partent les longueurs de `transform-origin` : Chrome les
+       mesure depuis l'origine du repère utilisateur — le piège qui avait
+       décentré le balayage de l'ancien radar. 50 % de sa PROPRE boîte ne
+       dépend d'aucune interprétation. */
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    transform: rotate(var(--deg));
+}
+
+.fresh .needle {
+    animation: needle-settle var(--dur-needle) var(--ease-needle) both;
+}
+
+@keyframes slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(8px);
+    }
+}
+
+.fresh .row-name {
+    animation: slide-in var(--dur-base) var(--ease-out) both;
+}
+
+/* La jauge se remplit segment par segment, 40 ms d'écart. */
+@keyframes segment-in {
+    from {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+}
+
+.gauge-fill {
+    transform-origin: left center;
+}
+
+.fresh .gauge-fill {
+    animation: segment-in var(--dur-quick) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* Le doublon : la ligne déjà jouée clignote deux fois, pour montrer OÙ. */
+@keyframes flash {
+    0%,
+    50%,
+    100% {
+        opacity: 0;
+    }
+    25%,
+    75% {
+        opacity: 1;
+    }
+}
+
+.flash::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--sunken);
+    z-index: -1;
+    animation: flash calc(var(--dur-quick) * 2) linear both;
+}
+
+/* La ligne de relèvement se trace au crayon, du point vers le centre. */
+@keyframes plot {
+    from {
+        stroke-dashoffset: var(--len);
+    }
+}
+
+.plot {
+    animation: plot var(--dur-plot) var(--ease-draw) both;
+}
+
+/* Le point descend sa direction depuis le bord jusqu'à sa vraie distance. */
+@keyframes descend {
+    from {
+        transform: translate(var(--fx), var(--fy));
+    }
+}
+
+.descend {
+    animation: descend var(--dur-plot) var(--ease-out) both;
+}
+
+/* « Terre ! » — les hachures côtières respirent une fois, de la côte vers le
+   large, puis la terre prend la teinte de la victoire. */
+@keyframes breathe {
+    from {
+        opacity: 0;
+    }
+}
+
+.landfall .ring {
+    animation: breathe var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(200ms + var(--i, 0) * 80ms);
+}
+
+.landfall .win-fill {
+    animation: fade-in 500ms var(--ease-out) 400ms both;
+}
+
+/* L'étiquette du pays se pose, de gauche à droite. Le seul `clip-path`. */
+@keyframes label-in {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+.landfall .country-label {
+    animation: label-in 600ms var(--ease-draw) 500ms both;
+}
+
+.landfall .sheet {
+    animation: panel-in var(--dur-base) var(--ease-out) 700ms both;
+}
+
+/* La 404 : l'aiguille cherche le nord UNE fois, puis renonce. */
+@keyframes seek {
+    0% {
+        transform: rotate(0deg);
+    }
+    30% {
+        transform: rotate(38deg);
+    }
+    55% {
+        transform: rotate(-24deg);
+    }
+    80% {
+        transform: rotate(9deg);
+    }
+    100% {
+        transform: rotate(-4deg);
+    }
+}
+
+.seek {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    transform: rotate(-4deg);
+    animation: seek 1600ms var(--ease-out) 300ms both;
+}
+
+/* La rose géante qui dépasse sous la planche, en bureau seulement. */
+.backdrop-rose {
+    display: none;
+}
+
+@media (min-width: 64rem) and (not (prefers-contrast: more)) {
+    .backdrop-rose {
+        display: block;
+    }
+}
+
+/* Couleurs forcées : les jauges et les cases tiennent par leurs BORDURES, que
+   le mode préserve ; la silhouette prend la couleur du texte. */
+@media (forced-colors: active) {
+    .silhouette {
+        fill: CanvasText;
+    }
+
+    .gauge-fill {
+        background: CanvasText !important;
+    }
+
+    .neatline::before {
+        background: none;
+        border-color: CanvasText;
     }
 }

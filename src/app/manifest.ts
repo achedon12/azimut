@@ -16,8 +16,9 @@ export default function manifest(): MetadataRoute.Manifest {
         lang: DEFAULT_LOCALE,
         start_url: '/',
         display: 'standalone',
-        background_color: '#060b12',
-        theme_color: '#0d3b66',
+        background_color: '#0b1622',
+        // L'encre : la barre de titre de l'application installée.
+        theme_color: '#13233a',
         icons: [
             { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
             { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
